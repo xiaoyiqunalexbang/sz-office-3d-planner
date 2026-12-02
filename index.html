@@ -5,20 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>深圳新办公室 · 3D 交互空间规划方案</title>
+<title>深圳新办公室 · 3D 交互空间规划 V2</title>
 <style>
   :root {
-    --bg: #0b0e14;
-    --panel: rgba(16, 20, 29, 0.84);
-    --panel-border: rgba(255, 255, 255, 0.12);
+    --bg: #131722;
+    --panel: rgba(18, 22, 32, 0.86);
+    --panel-border: rgba(255, 255, 255, 0.14);
     --text: #f1f5f9;
     --muted: #94a3b8;
     --accent: #38bdf8;
-    --accent-bg: rgba(56, 189, 248, 0.18);
-    --gold: #f59e0b;
-    --green: #22c55e;
-    --orange: #f97316;
-    --purple: #a855f7;
+    --accent-bg: rgba(56, 189, 248, 0.2);
     --radius: 14px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
@@ -28,12 +24,10 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
     touch-action: none;
   }
-  #canvas-wrap {
-    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
-  }
+  #canvas-wrap { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  /* 取景框叠加层（直播 9:16 / 演讲 16:9） */
+  /* 取景框叠加层 */
   #viewfinder {
     position: fixed; inset: 0; z-index: 4; pointer-events: none;
     display: none; align-items: center; justify-content: center;
@@ -41,99 +35,72 @@
   #viewfinder.active { display: flex; }
   .vf-frame {
     position: relative;
-    border: 2px solid rgba(56, 189, 248, 0.88);
-    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.52);
+    border: 2px solid rgba(56, 189, 248, 0.9);
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
     border-radius: 14px;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
   }
-  .vf-frame.portrait {
-    height: min(82vh, 760px);
-    aspect-ratio: 9 / 16;
-  }
-  .vf-frame.landscape {
-    width: min(84vw, 920px);
-    aspect-ratio: 16 / 9;
-    max-height: 76vh;
-  }
+  .vf-frame.portrait { height: min(82vh, 760px); aspect-ratio: 9 / 16; }
+  .vf-frame.landscape { width: min(84vw, 920px); aspect-ratio: 16 / 9; max-height: 76vh; }
   .vf-hud-top {
     position: absolute; top: 14px; left: 14px; right: 14px;
-    display: flex; justify-content: space-between; align-items: flex-start;
-    gap: 8px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
   }
   .vf-badge {
-    background: rgba(239, 68, 68, 0.9); color: #fff; font-size: 11px; font-weight: 700;
-    padding: 4px 9px; border-radius: 999px; letter-spacing: 0.5px;
+    background: rgba(239, 68, 68, 0.92); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 4px 9px; border-radius: 999px;
   }
   .vf-title-overlay {
-    position: absolute; top: 58px; left: 14px; right: 14px;
-    background: rgba(10, 14, 24, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 10px 12px;
+    position: absolute; top: 56px; left: 14px; right: 14px;
+    background: rgba(12, 16, 26, 0.66); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 10px 12px;
   }
-  .vf-metrics {
-    display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 6px;
-  }
+  .vf-metrics { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 5px; }
   .vf-metrics b { color: #38bdf8; font-size: 15px; }
-  .vf-topic {
-    font-size: 14px; font-weight: 700; color: #fff; letter-spacing: 0.3px;
-  }
+  .vf-topic { font-size: 13px; font-weight: 700; color: #fff; }
   .vf-caption {
     position: absolute; bottom: 12px; left: 12px; right: 12px;
-    display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.85);
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.88);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.85);
   }
 
   /* 顶部主栏 */
   #topbar {
     position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 10;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    pointer-events: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none;
   }
   .glass {
     background: var(--panel);
     backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--panel-border);
     border-radius: var(--radius);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.38);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.34);
     pointer-events: auto;
   }
-  .brand {
-    padding: 9px 14px; display: flex; align-items: center; gap: 10px;
-  }
-  .brand-dot {
-    width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
-  }
-  .brand h1 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand { padding: 9px 14px; display: flex; align-items: center; gap: 10px; }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .brand h1 { margin: 0; font-size: 14px; font-weight: 700; }
   .brand p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
 
   .top-actions { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
-  .seg-group {
-    display: flex; gap: 4px; padding: 4px; overflow-x: auto; max-width: 58vw;
-    scrollbar-width: none;
-  }
+  .seg-group { display: flex; gap: 4px; padding: 4px; overflow-x: auto; max-width: 58vw; scrollbar-width: none; }
   .seg-group::-webkit-scrollbar { display: none; }
   .btn {
     border: 1px solid transparent; background: transparent; color: var(--text);
     padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
     cursor: pointer; white-space: nowrap; min-height: 38px;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    transition: all 0.18s ease;
+    transition: all 0.16s ease;
   }
   .btn:active { transform: scale(0.96); }
-  .btn.active {
-    background: var(--accent-bg); border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc;
-  }
-  .btn-icon {
-    padding: 8px 14px; min-height: 44px; font-size: 13px;
-  }
+  .btn.active { background: var(--accent-bg); border-color: rgba(56, 189, 248, 0.6); color: #7dd3fc; }
+  .btn-icon { padding: 8px 14px; min-height: 44px; font-size: 13px; border-color: rgba(56,189,248,0.45); }
   .btn-pill {
     border: 1px solid var(--panel-border); background: rgba(255,255,255,0.06);
-    padding: 8px 12px; border-radius: 10px; font-size: 12px; color: var(--text);
+    padding: 8px 10px; border-radius: 10px; font-size: 12px; color: var(--text);
     min-height: 40px; cursor: pointer; font-weight: 600;
   }
-  .btn-pill.active {
-    background: var(--accent-bg); border-color: var(--accent); color: #7dd3fc;
-  }
+  .btn-pill.active { background: var(--accent-bg); border-color: var(--accent); color: #7dd3fc; }
   .btn-pill:active { transform: scale(0.96); }
 
   /* 底部镜头与视角快捷条 */
@@ -145,67 +112,74 @@
   #cam-dock::-webkit-scrollbar { display: none; }
   .cam-btn {
     min-height: 42px; padding: 8px 13px; border-radius: 10px; border: 1px solid transparent;
-    background: rgba(255,255,255,0.04); color: #e2e8f0; font-size: 12px; font-weight: 600;
+    background: rgba(255,255,255,0.05); color: #e2e8f0; font-size: 12px; font-weight: 600;
     cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
   }
-  .cam-btn.active {
-    background: var(--accent-bg); border-color: rgba(56,189,248,0.6); color: #fff;
-  }
+  .cam-btn.active { background: var(--accent-bg); border-color: rgba(56,189,248,0.65); color: #fff; }
   .dot-a { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; }
   .dot-b { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
   .dot-c { width: 8px; height: 8px; border-radius: 50%; background: #f97316; }
   .dot-d { width: 8px; height: 8px; border-radius: 50%; background: #a855f7; }
 
-  /* 右侧可折叠总控抽屉 */
+  /* 右侧总控抽屉 */
   #drawer {
     position: fixed; top: max(68px, calc(env(safe-area-inset-top) + 56px));
     right: 12px; bottom: max(74px, calc(env(safe-area-inset-bottom) + 64px));
-    width: 318px; max-width: calc(100vw - 24px);
+    width: 326px; max-width: calc(100vw - 24px);
     z-index: 11; display: flex; flex-direction: column; overflow: hidden;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
   }
-  #drawer.collapsed {
-    transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none;
-  }
+  #drawer.collapsed { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
   .drawer-scroll {
-    padding: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1;
-    display: flex; flex-direction: column; gap: 14px;
+    padding: 13px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1;
+    display: flex; flex-direction: column; gap: 13px;
   }
   .sec-title {
-    font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.8px;
-    margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.6px;
+    margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center;
   }
-  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .card-list { display: flex; flex-direction: column; gap: 8px; }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .card-list { display: flex; flex-direction: column; gap: 7px; }
 
   .plan-card {
-    text-align: left; padding: 10px 11px; border-radius: 11px;
+    text-align: left; padding: 9px 11px; border-radius: 11px;
     border: 1px solid var(--panel-border); background: rgba(255,255,255,0.04);
-    color: var(--text); cursor: pointer; transition: all 0.16s ease;
+    color: var(--text); cursor: pointer; transition: all 0.15s ease;
   }
-  .plan-card.active {
-    background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.72);
-  }
+  .plan-card.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.75); }
   .plan-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .plan-name { font-size: 13px; font-weight: 700; }
-  .plan-tag {
-    font-size: 10px; padding: 2px 6px; border-radius: 6px;
-    background: rgba(245, 158, 11, 0.22); color: #fcd34d; font-weight: 700;
-  }
-  .plan-desc { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  .plan-tag { font-size: 10px; padding: 2px 6px; border-radius: 6px; background: rgba(245, 158, 11, 0.22); color: #fcd34d; font-weight: 700; }
+  .plan-desc { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.42; }
 
-  .theme-card {
-    padding: 9px 10px; border-radius: 11px; border: 1px solid var(--panel-border);
+  .swatch-btn {
+    padding: 8px 9px; border-radius: 10px; border: 1px solid var(--panel-border);
     background: rgba(255,255,255,0.04); color: var(--text); cursor: pointer;
-    text-align: left; transition: all 0.16s ease;
+    text-align: left; display: flex; align-items: center; gap: 8px; min-height: 44px;
   }
-  .theme-card.active {
-    background: rgba(56, 189, 248, 0.16); border-color: var(--accent);
+  .swatch-btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); }
+  .sw-circle {
+    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.35);
   }
-  .swatches { display: flex; gap: 4px; margin-bottom: 6px; }
-  .sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
-  .theme-name { font-size: 12px; font-weight: 700; }
-  .theme-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .sw-label { font-size: 12px; font-weight: 700; line-height: 1.2; }
+  .sw-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* 屏幕色彩一行横排胶囊 */
+  .screen-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scr-chip {
+    flex: 1 1 calc(33% - 6px); min-width: 86px; min-height: 38px;
+    padding: 6px 8px; border-radius: 9px; border: 1px solid var(--panel-border);
+    background: rgba(255,255,255,0.05); color: #e2e8f0; font-size: 11px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .scr-chip.active { background: rgba(56,189,248,0.2); border-color: var(--accent); color: #fff; }
+  .scr-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .lock-note {
+    padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,0.05);
+    border: 1px dashed rgba(255,255,255,0.18); font-size: 11px; color: #cbd5e1; line-height: 1.48;
+  }
 
   .toggle-row {
     display: flex; align-items: center; justify-content: space-between;
@@ -227,15 +201,15 @@
     padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.04);
     font-size: 12px; margin-bottom: 6px;
   }
-  .slider-head { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .slider-head { display: flex; justify-content: space-between; margin-bottom: 5px; }
   input[type="range"] { width: 100%; accent-color: var(--accent); height: 22px; }
 
   .info-box {
-    padding: 10px 11px; border-radius: 10px; background: rgba(56,189,248,0.08);
-    border: 1px solid rgba(56,189,248,0.25); font-size: 11px; line-height: 1.55; color: #cbd5e1;
+    padding: 9px 11px; border-radius: 10px; background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.25); font-size: 11px; line-height: 1.52; color: #cbd5e1;
   }
 
-  /* 选中家具微调浮条（左侧悬浮，iPad触控友好） */
+  /* 选中家具微调浮条 */
   #inspector {
     position: fixed; left: 12px; bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px));
     width: 286px; max-width: calc(100vw - 24px); z-index: 12;
@@ -249,9 +223,7 @@
     width: 30px; height: 30px; border-radius: 8px; font-size: 15px; cursor: pointer;
   }
   .dpad-wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .dpad {
-    display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 40px); gap: 5px;
-  }
+  .dpad { display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 40px); gap: 5px; }
   .pad-btn {
     border: 1px solid var(--panel-border); background: rgba(255,255,255,0.08);
     color: #fff; border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer;
@@ -261,36 +233,33 @@
   .insp-meta { font-size: 11px; color: var(--muted); }
 
   /* 3D 悬浮标签 */
-  #labels-layer {
-    position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden;
-  }
+  #labels-layer { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
   .tag3d {
     position: absolute; transform: translate(-50%, -100%);
-    padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
     background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(255,255,255,0.22);
-    color: #f8fafc; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    color: #f8fafc; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.35);
     transition: opacity 0.15s;
   }
   .tag3d.cam-a { background: rgba(14, 116, 144, 0.92); border-color: #38bdf8; }
   .tag3d.cam-b { background: rgba(21, 128, 61, 0.92); border-color: #4ade80; }
   .tag3d.cam-c { background: rgba(194, 65, 12, 0.92); border-color: #fb923c; }
   .tag3d.cam-d { background: rgba(126, 34, 206, 0.92); border-color: #c084fc; }
+  .tag3d.staff { background: rgba(30, 64, 175, 0.9); border-color: #93c5fd; }
 
-  /* Toast 提示 */
   #toast {
     position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-10px);
     z-index: 20; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56,189,248,0.5); color: #e0f2fe;
+    background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(56,189,248,0.55); color: #e0f2fe;
     opacity: 0; pointer-events: none; transition: all 0.25s ease;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* 窄屏或 iPad 竖屏优化 */
   @media (max-width: 860px) {
     .brand p { display: none; }
     .brand h1 { font-size: 13px; }
     #mode-bar { display: none; }
-    #drawer { width: min(330px, calc(100vw - 24px)); }
+    #drawer { width: min(334px, calc(100vw - 24px)); }
   }
 </style>
 </head>
@@ -303,18 +272,18 @@
 <div id="viewfinder">
   <div id="vf-frame" class="vf-frame portrait">
     <div class="vf-hud-top">
-      <span id="vf-badge" class="vf-badge">LIVE 9:16 直播取景预览</span>
-      <span id="vf-lens" class="vf-badge" style="background:rgba(15,23,42,0.78)">机位A · 24mm 俯拍</span>
+      <span id="vf-badge" class="vf-badge">9:16 竖屏直播取景预览</span>
+      <span id="vf-lens" class="vf-badge" style="background:rgba(15,23,42,0.8)">机位A · 俯拍全景</span>
     </div>
     <div id="vf-live-hud" class="vf-title-overlay">
       <div class="vf-metrics">
-        <span>今日算力集群 <b>20台在线</b></span>
+        <span>无人算力池 <b>20台在线</b></span>
         <span>AI 吞吐 <b>76.8亿 Token</b></span>
       </div>
-      <div class="vf-topic">挑空上方自然留白：放实时数据面板与今日话题</div>
+      <div class="vf-topic">上方挑空自然留白：叠加实时数据面板与今日话题</div>
     </div>
     <div class="vf-caption">
-      <span id="vf-hint">前景升降桌 + 中景20台电脑矩阵 + 右侧大屏</span>
+      <span id="vf-hint">前景米白升降桌 + 20台无椅算力矩阵 + 深灰手写大屏</span>
       <span>11.55m × 6.95m 实景比例</span>
     </div>
   </div>
@@ -325,8 +294,8 @@
   <div class="glass brand">
     <div class="brand-dot"></div>
     <div>
-      <h1>深圳新办公室 · 3D 交互规划</h1>
-      <p>11.55m × 6.95m 挑空复式 · 20台电脑 · 触控可调</p>
+      <h1>深圳新办公室 · 3D 规划 V2</h1>
+      <p>20台无椅紧凑算力池 · 员工3工位 · 沙龙/直播/演讲/办公</p>
     </div>
   </div>
 
@@ -334,8 +303,8 @@
     <div id="mode-bar" class="glass seg-group">
       <button class="btn active" data-mode="office">日常办公</button>
       <button class="btn" data-mode="live">直播模式</button>
-      <button class="btn" data-mode="keynote">线上年度演讲</button>
-      <button class="btn" data-mode="claude">Claude 模式</button>
+      <button class="btn" data-mode="salon">沙龙模式</button>
+      <button class="btn" data-mode="keynote">年度演讲</button>
     </div>
     <button id="btn-drawer" class="glass btn btn-icon">⚙️ 方案与配色</button>
   </div>
@@ -345,71 +314,81 @@
 <aside id="drawer" class="glass">
   <div class="drawer-scroll">
     <div>
-      <div class="sec-title"><span>一、空间布局方案</span><span id="pc-count-badge">20台电脑</span></div>
+      <div class="sec-title"><span>一、空间布局方案</span><span>20台无椅 + 员工3工位</span></div>
       <div class="card-list" id="plan-list">
         <button class="plan-card active" data-plan="1">
-          <div class="plan-head"><span class="plan-name">方案一 · 指挥舱环抱型</span><span class="plan-tag">第一推荐</span></div>
-          <div class="plan-desc">北墙10台+中岛压地插10台，二楼栏杆45°俯拍直出对标算力大片，南区留白作演讲舞台。</div>
+          <div class="plan-head"><span class="plan-name">方案一 · 立体算力墙 + 开放沙龙厅</span><span class="plan-tag">第一推荐</span></div>
+          <div class="plan-desc">北墙双层紧凑摆满20台无椅电脑仅占0.7m进深，释放近40㎡开放区轻松办15人沙龙，南墙西段设员工3工位。</div>
         </button>
         <button class="plan-card" data-plan="2">
-          <div class="plan-head"><span class="plan-name">方案二 · 中轴纵深剧场型</span><span class="plan-tag" style="background:rgba(56,189,248,0.2);color:#7dd3fc">第二推荐</span></div>
-          <div class="plan-desc">南北双翼各10台电脑，中间留3.5米宽星光大道，东窗拉遮光帘造6.5米超长演讲纵深。</div>
+          <div class="plan-head"><span class="plan-name">方案二 · 地插算力岛 + 北墙员工区</span><span class="plan-tag" style="background:rgba(56,189,248,0.2);color:#7dd3fc">第二推荐</span></div>
+          <div class="plan-desc">1组双面双层紧致算力岛压住3地插收20台无椅电脑，员工3工位独立在北墙，南半区全留白给沙龙与演讲。</div>
         </button>
         <button class="plan-card" data-plan="3">
-          <div class="plan-head"><span class="plan-name">方案三 · 算力工坊+独立影棚</span><span class="plan-tag" style="background:rgba(168,85,247,0.22);color:#d8b4fe">第三推荐</span></div>
-          <div class="plan-desc">北半区高密度集中20台电脑，南墙60寸大屏常驻免拆灯光10秒开拍，东南窗边留会客角。</div>
+          <div class="plan-head"><span class="plan-name">方案三 · L型算力角 + 南墙沙龙影棚</span><span class="plan-tag" style="background:rgba(168,85,247,0.22);color:#d8b4fe">第三推荐</span></div>
+          <div class="plan-desc">东北角L型双层排20台无椅电脑环抱升降桌，北墙西段放员工3工位进门即达，南墙大屏常驻免拆灯兼办沙龙。</div>
         </button>
       </div>
     </div>
 
     <div>
-      <div class="sec-title"><span>二、软装配色风格</span><span>4套实时切换</span></div>
-      <div class="card-grid" id="theme-grid">
-        <button class="theme-card active" data-theme="cyber">
-          <div class="swatches"><span class="sw" style="background:#1c212b"></span><span class="sw" style="background:#2b231d"></span><span class="sw" style="background:#38bdf8"></span></div>
-          <div class="theme-name">暗夜赛博指挥舱</div>
-          <div class="theme-sub">对标算力直播间</div>
+      <div class="sec-title"><span>二、新购办公桌配色</span><span>原房白墙与地砖不动</span></div>
+      <div class="card-grid" id="desk-color-grid">
+        <button class="swatch-btn active" data-deskcolor="charcoal">
+          <span class="sw-circle" style="background:#232730"></span>
+          <div><div class="sw-label">哑光炭黑</div><div class="sw-sub">极简黑白高对比</div></div>
         </button>
-        <button class="theme-card" data-theme="gallery">
-          <div class="swatches"><span class="sw" style="background:#f4f5f7"></span><span class="sw" style="background:#262626"></span><span class="sw" style="background:#94a3b8"></span></div>
-          <div class="theme-name">极简黑白画廊风</div>
-          <div class="theme-sub">保留原白墙最省钱</div>
+        <button class="swatch-btn" data-deskcolor="walnut">
+          <span class="sw-circle" style="background:#5c3d28"></span>
+          <div><div class="sw-label">深胡桃木</div><div class="sw-sub">呼应原木展示柜</div></div>
         </button>
-        <button class="theme-card" data-theme="warmwood">
-          <div class="swatches"><span class="sw" style="background:#efe8dc"></span><span class="sw" style="background:#7c5233"></span><span class="sw" style="background:#c97b4b"></span></div>
-          <div class="theme-name">暖木高端会所风</div>
-          <div class="theme-sub">温润质感兼顾待客</div>
+        <button class="swatch-btn" data-deskcolor="ivory">
+          <span class="sw-circle" style="background:#eceae4"></span>
+          <div><div class="sw-label">极简柔白</div><div class="sw-sub">与米白升降桌统一</div></div>
         </button>
-        <button class="theme-card" data-theme="spacegray">
-          <div class="swatches"><span class="sw" style="background:#cfd6df"></span><span class="sw" style="background:#3d4451"></span><span class="sw" style="background:#60a5fa"></span></div>
-          <div class="theme-name">太空灰科技总部</div>
-          <div class="theme-sub">极客实验室感</div>
+        <button class="swatch-btn" data-deskcolor="oak">
+          <span class="sw-circle" style="background:#b9946b"></span>
+          <div><div class="sw-label">温润浅橡木</div><div class="sw-sub">沙龙亲和商务感</div></div>
         </button>
       </div>
     </div>
 
     <div>
-      <div class="sec-title"><span>三、四大场景模式联动</span></div>
+      <div class="sec-title"><span>三、屏幕显示色彩主题</span><span>20台电脑+手写大屏</span></div>
+      <div class="screen-chips" id="screen-color-grid">
+        <button class="scr-chip active" data-scrcolor="cyan"><span class="scr-dot" style="background:#38bdf8"></span>冰蓝科技</button>
+        <button class="scr-chip" data-scrcolor="green"><span class="scr-dot" style="background:#22c55e"></span>矩阵极客绿</button>
+        <button class="scr-chip" data-scrcolor="gold"><span class="scr-dot" style="background:#f59e0b"></span>黑金琥珀</button>
+        <button class="scr-chip" data-scrcolor="bw"><span class="scr-dot" style="background:#f8fafc"></span>黑白板书</button>
+        <button class="scr-chip" data-scrcolor="purple"><span class="scr-dot" style="background:#a855f7"></span>霓虹紫电</button>
+      </div>
+      <div class="lock-note" style="margin-top:8px">
+        已按原房与自有设备实景锁定：原房纯白墙面与浅灰地砖不改色；自带升降桌固定为米白色；手写大屏固定为深灰色金属外壳。
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title"><span>四、四大场景模式一键切换</span></div>
       <div class="card-grid" id="mode-grid">
         <button class="btn-pill active" data-mode="office">☀️ 日常办公</button>
         <button class="btn-pill" data-mode="live">🎥 直播模式</button>
+        <button class="btn-pill" data-mode="salon">👥 沙龙模式</button>
         <button class="btn-pill" data-mode="keynote">🎤 年度演讲</button>
-        <button class="btn-pill" data-mode="claude">🤖 Claude模式</button>
       </div>
     </div>
 
     <div>
-      <div class="sec-title"><span>四、硬件与环境实时调节</span></div>
+      <div class="sec-title"><span>五、硬件与环境实时调节</span></div>
       <div class="slider-row">
-        <div class="slider-head"><span>升降桌高度</span><span id="val-desk-h">0.76 m 坐姿</span></div>
+        <div class="slider-head"><span>米白升降桌高度</span><span id="val-desk-h">0.76 m 坐姿</span></div>
         <input id="rng-desk-h" type="range" min="0.72" max="1.20" step="0.02" value="0.76">
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>东窗电动遮光帘</span><span id="val-curtain">打开 0%</span></div>
+        <div class="slider-head"><span>东窗电动遮光帘</span><span id="val-curtain">全开 0%</span></div>
         <input id="rng-curtain" type="range" min="0" max="100" step="5" value="0">
       </div>
       <div class="toggle-row">
-        <span>手写大屏尺寸对比</span>
+        <span>深灰手写大屏尺寸对比</span>
         <div style="display:flex;gap:4px">
           <button id="btn-scr-60" class="btn-pill active" style="min-height:30px;padding:4px 9px">60寸</button>
           <button id="btn-scr-86" class="btn-pill" style="min-height:30px;padding:4px 9px">86寸</button>
@@ -424,7 +403,7 @@
         <button id="sw-labels" class="switch on"></button>
       </div>
       <div class="toggle-row">
-        <span>半透明剖切墙体方便俯看</span>
+        <span>剖切南墙与顶板方便俯看</span>
         <button id="sw-cutaway" class="switch on"></button>
       </div>
       <div class="toggle-row">
@@ -434,9 +413,9 @@
     </div>
 
     <div>
-      <div class="sec-title"><span>五、交互操作与调整导出</span></div>
-      <div class="info-box" id="tip-box">
-        iPad 手势：单指拖动旋转，双指捏合缩放平移。直接轻点 3D 里的升降桌、60寸大屏、电脑桌组或机位，即可调出触控微调条自由移位和旋转。
+      <div class="sec-title"><span>六、iPad 自由微调与导出</span></div>
+      <div class="info-box">
+        单指旋转，双指缩放平移。轻点任意电脑桌、员工工位、米白升降桌、深灰大屏或机位即可弹出左下角触控微调条。
       </div>
       <div style="display:flex;gap:8px;margin-top:8px">
         <button id="btn-reset" class="btn-pill" style="flex:1">↺ 恢复默认</button>
@@ -449,10 +428,10 @@
 <!-- 选中物体触控微调条 -->
 <div id="inspector" class="glass">
   <div class="insp-head">
-    <span class="insp-title" id="insp-name">已选：电动升降桌</span>
+    <span class="insp-title" id="insp-name">已选：米白电动升降桌</span>
     <button class="insp-close" id="insp-close">✕</button>
   </div>
-  <div class="insp-meta" id="insp-pos">坐标 X: 0.0m, Z: 0.0m · 朝向 0°</div>
+  <div class="insp-meta" id="insp-pos">距西墙 0.0m · 距北墙 0.0m · 朝向 0°</div>
   <div class="dpad-wrap">
     <div class="dpad">
       <button class="pad-btn" data-move="0,-0.25" style="grid-column:2">↑</button>
@@ -475,7 +454,7 @@
   <button class="cam-btn active" data-view="orbit">🌐 自由3D</button>
   <button class="cam-btn" data-view="top">📐 2D平面图</button>
   <button class="cam-btn" data-view="camA"><span class="dot-a"></span>机位A·直播俯拍</button>
-  <button class="cam-btn" data-view="camB"><span class="dot-b"></span>机位B·近景/反拍</button>
+  <button class="cam-btn" data-view="camB"><span class="dot-b"></span>机位B·沙龙全景</button>
   <button class="cam-btn" data-view="camC"><span class="dot-c"></span>机位C·年度演讲</button>
   <button class="cam-btn" data-view="camD"><span class="dot-d"></span>机位D·短视频屏</button>
 </div>
@@ -484,6 +463,6 @@
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
