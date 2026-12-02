@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>深圳新办公室 · 3D 交互空间规划 V3 定制版</title>
+<title>深圳新办公室 · 3D 实景定制规划 V4</title>
 <style>
   :root {
     --bg: #131722;
@@ -31,6 +31,7 @@
   #viewfinder {
     position: fixed; inset: 0; z-index: 4; pointer-events: none;
     display: none; align-items: center; justify-content: center;
+    padding: 68px 16px 76px;
   }
   #viewfinder.active { display: flex; }
   .vf-frame {
@@ -40,29 +41,50 @@
     border-radius: 14px;
     transition: all 0.25s ease;
   }
-  .vf-frame.portrait { height: min(82vh, 760px); aspect-ratio: 9 / 16; }
-  .vf-frame.landscape { width: min(84vw, 920px); aspect-ratio: 16 / 9; max-height: 76vh; }
+  .vf-frame.portrait { height: 100%; max-height: 740px; max-width: 100%; aspect-ratio: 9 / 16; }
+  .vf-frame.landscape { width: min(90vw, 960px); max-height: 100%; aspect-ratio: 16 / 9; }
+  .vf-top-stack {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
   .vf-hud-top {
-    position: absolute; top: 14px; left: 14px; right: 14px;
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+  }
+  .vf-hud-left {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0;
   }
   .vf-badge {
     background: rgba(239, 68, 68, 0.92); color: #fff; font-size: 11px; font-weight: 700;
-    padding: 4px 9px; border-radius: 999px;
+    padding: 4px 9px; border-radius: 999px; line-height: 1.25;
   }
+  .vf-exit-btn {
+    pointer-events: auto; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(15, 23, 42, 0.86); color: #f8fafc;
+    font-size: 11px; font-weight: 700; line-height: 1.25;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: all 0.15s ease;
+  }
+  .vf-exit-btn:active { transform: scale(0.95); background: rgba(239, 68, 68, 0.88); border-color: rgba(248, 113, 113, 0.9); }
   .vf-title-overlay {
-    position: absolute; top: 56px; left: 14px; right: 14px;
-    background: rgba(12, 16, 26, 0.66); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 10px 12px;
+    background: rgba(12, 16, 26, 0.68); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 9px 11px;
   }
-  .vf-metrics { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 5px; }
+  .vf-metrics { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; font-size: 11px; color: #cbd5e1; margin-bottom: 5px; }
   .vf-metrics b { color: #38bdf8; font-size: 15px; }
-  .vf-topic { font-size: 13px; font-weight: 700; color: #fff; }
+  .vf-topic { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.35; }
   .vf-caption {
-    position: absolute; bottom: 12px; left: 12px; right: 12px;
-    display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.88);
-    text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    position: absolute; bottom: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 9px;
+    background: rgba(12, 16, 26, 0.76); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    font-size: 11px; line-height: 1.35; color: rgba(255,255,255,0.92);
   }
+  .vf-frame.portrait .vf-caption {
+    flex-direction: column; align-items: flex-start; gap: 3px;
+  }
+  .vf-caption > span:last-child { flex-shrink: 0; font-size: 10px; color: #94a3b8; }
 
   /* 顶部主栏 */
   #topbar {
@@ -84,6 +106,7 @@
 
   .top-actions { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
   .seg-group { display: flex; gap: 4px; padding: 4px; overflow-x: auto; max-width: 58vw; scrollbar-width: none; }
+  #cam-dock, .seg-group { touch-action: pan-x; }
   .seg-group::-webkit-scrollbar { display: none; }
   .btn {
     border: 1px solid transparent; background: transparent; color: var(--text);
@@ -135,6 +158,7 @@
   .drawer-scroll {
     padding: 13px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1;
     display: flex; flex-direction: column; gap: 14px;
+    touch-action: pan-y;
   }
   .sec-title {
     font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px;
@@ -269,7 +293,7 @@
     font-size: 12px; margin-bottom: 6px;
   }
   .slider-head { display: flex; justify-content: space-between; margin-bottom: 5px; }
-  input[type="range"] { width: 100%; accent-color: var(--accent); height: 22px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); height: 22px; touch-action: pan-x; }
 
   .info-box {
     padding: 9px 11px; border-radius: 10px; background: rgba(56,189,248,0.08);
@@ -338,19 +362,24 @@
 <!-- 取景器叠加层 -->
 <div id="viewfinder">
   <div id="vf-frame" class="vf-frame portrait">
-    <div class="vf-hud-top">
-      <span id="vf-badge" class="vf-badge">9:16 竖屏直播取景预览</span>
-      <span id="vf-lens" class="vf-badge" style="background:rgba(15,23,42,0.8)">机位A · 满屏直播俯拍</span>
-    </div>
-    <div id="vf-live-hud" class="vf-title-overlay">
-      <div class="vf-metrics">
-        <span>东侧算力屏墙 <b>15台在线</b></span>
-        <span>AI 吞吐 <b>76.8亿 Token</b></span>
+    <div class="vf-top-stack">
+      <div class="vf-hud-top">
+        <div class="vf-hud-left">
+          <span id="vf-badge" class="vf-badge">9:16 竖屏直播取景预览</span>
+          <span id="vf-lens" class="vf-badge" style="background:rgba(15,23,42,0.8)">机位A · 满屏直播俯拍</span>
+        </div>
+        <button id="btn-exit-vf" class="vf-exit-btn" type="button">✕ 退出取景</button>
       </div>
-      <div class="vf-topic">上方挑空自然留白：叠加实时数据面板与今日话题</div>
+      <div id="vf-live-hud" class="vf-title-overlay">
+        <div class="vf-metrics">
+          <span id="vf-rack-name">东侧算力屏墙 <b>15台在线</b></span>
+          <span>AI 吞吐 <b>76.8亿 Token</b></span>
+        </div>
+        <div class="vf-topic">上方挑空自然留白：叠加实时数据面板与今日话题</div>
+      </div>
     </div>
     <div class="vf-caption">
-      <span id="vf-hint">前景东北角深灰大屏 + 东侧15台算力屏墙 + 20座沙龙区</span>
+      <span id="vf-hint">前景东北角深灰大屏 + 东侧15台算力屏墙 + 21座沙龙区</span>
       <span>11.55m × 6.95m 实景比例</span>
     </div>
   </div>
@@ -361,8 +390,8 @@
   <div class="glass brand">
     <div class="brand-dot"></div>
     <div>
-      <h1>深圳新办公室 · 3D 定制 V3</h1>
-      <p>东侧15台无椅算力墙 · 东北隐蔽主控位 · 20座沙龙 · 多色桌椅混搭</p>
+      <h1>深圳新办公室 · 3D 实景 V4</h1>
+      <p>1:1实景还原 · 东侧15台屏墙 · 21座舒适沙龙 · 多色混搭</p>
     </div>
   </div>
 
@@ -381,19 +410,19 @@
 <aside id="drawer" class="glass">
   <div class="drawer-scroll">
     <div>
-      <div class="sec-title"><span>一、空间布局方案</span><span>定制首选 · 多方案对比</span></div>
+      <div class="sec-title"><span>一、空间布局方案</span><span>15台无椅 + 员工3工位</span></div>
       <div class="card-list" id="plan-list">
         <button class="plan-card active" data-plan="3">
-          <div class="plan-head"><span class="plan-name">方案三定制 · 东侧15机屏墙 + 20座大沙龙</span><span class="plan-tag">厂长定制首选</span></div>
-          <div class="plan-desc">砍掉北东架改东侧15台3层紧凑屏墙；米白升降桌移东北内角防曝光；直播时深灰大屏推东北角全屏环绕；中南释放20座大沙龙。</div>
+          <div class="plan-head"><span class="plan-name">方案三定制 · 东侧15机屏墙 + 21座大沙龙</span><span class="plan-tag">厂长定制首选</span></div>
+          <div class="plan-desc">砍掉北东架改东侧15台3层真实24寸屏墙；米白升降桌移东北隐蔽角舒适起坐；直播手写大屏就位东北角零穿模兼容86寸；中南释放3排×7列21座宽距沙龙。</div>
         </button>
         <button class="plan-card" data-plan="1">
           <div class="plan-head"><span class="plan-name">方案一 · 立体算力墙 + 开放沙龙厅</span><span class="plan-tag alt">备选参考</span></div>
-          <div class="plan-desc">北墙双层紧凑摆满20台无椅电脑仅占0.7m进深，释放近40㎡开放区轻松办15人沙龙，南墙西段设员工3工位。</div>
+          <div class="plan-desc">北墙双层紧凑摆15台无椅电脑，释放近40㎡开放沙龙厅，南墙西段设员工3工位。</div>
         </button>
         <button class="plan-card" data-plan="2">
           <div class="plan-head"><span class="plan-name">方案二 · 地插算力岛 + 北墙员工区</span><span class="plan-tag alt">备选参考</span></div>
-          <div class="plan-desc">1组双面双层紧致算力岛压住3地插收20台无椅电脑，员工3工位独立在北墙，南半区全留白给沙龙与演讲。</div>
+          <div class="plan-desc">双面双层算力中岛压住3地插收15台无椅电脑，北墙设员工3工位，南半区留白给沙龙与演讲。</div>
         </button>
       </div>
     </div>
@@ -491,7 +520,7 @@
         </button>
       </div>
 
-      <div class="sub-label"><span>椅子与20座沙龙凳配色</span><span class="sub-hint">老板/员工/沙龙同步</span></div>
+      <div class="sub-label"><span>椅子与21座沙龙凳配色</span><span class="sub-hint">老板/员工/沙龙同步</span></div>
       <div class="mini-grid-4" id="chair-color-grid">
         <button class="mini-swatch active" data-chaircolor="charcoal">
           <span class="mini-dot" style="background:#22262f"></span>
@@ -562,7 +591,7 @@
       </div>
 
       <div class="lock-note" style="margin-top:9px">
-        已按原房与自有设备实景锁定：原房纯白墙面与浅灰地砖不改色；自带升降桌固定为米白色；手写大屏固定为深灰色金属外壳。
+        已按原房实拍视频锁定：纯白墙面与浅白柔光大砖、炭黑茶玻东北柜、挑空门厅与21.4㎡真实二楼、自带米白升降桌与深灰外壳手写屏均不改色。
       </div>
     </div>
 
@@ -583,7 +612,7 @@
         <input id="rng-desk-h" type="range" min="0.72" max="1.20" step="0.02" value="0.76">
       </div>
       <div class="slider-row">
-        <div class="slider-head"><span>东窗电动遮光帘</span><span id="val-curtain">全开 0%</span></div>
+        <div class="slider-head"><span>东窗双开浅米灰布帘</span><span id="val-curtain">全开 0%</span></div>
         <input id="rng-curtain" type="range" min="0" max="100" step="5" value="0">
       </div>
       <div class="toggle-row">
@@ -653,7 +682,7 @@
   <button class="cam-btn active" data-view="orbit">🌐 自由3D</button>
   <button class="cam-btn" data-view="top">📐 2D平面图</button>
   <button class="cam-btn" data-view="camA"><span class="dot-a"></span>机位A·满屏直播俯拍</button>
-  <button class="cam-btn" data-view="camB"><span class="dot-b"></span>机位B·20座沙龙全景</button>
+  <button class="cam-btn" data-view="camB"><span class="dot-b"></span>机位B·21座沙龙全景</button>
   <button class="cam-btn" data-view="camC"><span class="dot-c"></span>机位C·年度演讲</button>
   <button class="cam-btn" data-view="camD"><span class="dot-d"></span>机位D·东北屏幕近景</button>
 </div>
@@ -662,6 +691,6 @@
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
