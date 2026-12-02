@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>深圳新办公室 · 3D 交互空间规划 V2</title>
+<title>深圳新办公室 · 3D 交互空间规划 V3 定制版</title>
 <style>
   :root {
     --bg: #131722;
@@ -78,7 +78,7 @@
     pointer-events: auto;
   }
   .brand { padding: 9px 14px; display: flex; align-items: center; gap: 10px; }
-  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); flex-shrink: 0; }
   .brand h1 { margin: 0; font-size: 14px; font-weight: 700; }
   .brand p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
 
@@ -98,7 +98,7 @@
   .btn-pill {
     border: 1px solid var(--panel-border); background: rgba(255,255,255,0.06);
     padding: 8px 10px; border-radius: 10px; font-size: 12px; color: var(--text);
-    min-height: 40px; cursor: pointer; font-weight: 600;
+    min-height: 40px; cursor: pointer; font-weight: 600; transition: all 0.15s ease;
   }
   .btn-pill.active { background: var(--accent-bg); border-color: var(--accent); color: #7dd3fc; }
   .btn-pill:active { transform: scale(0.96); }
@@ -114,7 +114,9 @@
     min-height: 42px; padding: 8px 13px; border-radius: 10px; border: 1px solid transparent;
     background: rgba(255,255,255,0.05); color: #e2e8f0; font-size: 12px; font-weight: 600;
     cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.15s ease;
   }
+  .cam-btn:active { transform: scale(0.96); }
   .cam-btn.active { background: var(--accent-bg); border-color: rgba(56,189,248,0.65); color: #fff; }
   .dot-a { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; }
   .dot-b { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
@@ -125,17 +127,17 @@
   #drawer {
     position: fixed; top: max(68px, calc(env(safe-area-inset-top) + 56px));
     right: 12px; bottom: max(74px, calc(env(safe-area-inset-bottom) + 64px));
-    width: 326px; max-width: calc(100vw - 24px);
+    width: 344px; max-width: calc(100vw - 24px);
     z-index: 11; display: flex; flex-direction: column; overflow: hidden;
     transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
   }
   #drawer.collapsed { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
   .drawer-scroll {
     padding: 13px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1;
-    display: flex; flex-direction: column; gap: 13px;
+    display: flex; flex-direction: column; gap: 14px;
   }
   .sec-title {
-    font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.6px;
+    font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px;
     margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center;
   }
   .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
@@ -146,35 +148,100 @@
     border: 1px solid var(--panel-border); background: rgba(255,255,255,0.04);
     color: var(--text); cursor: pointer; transition: all 0.15s ease;
   }
-  .plan-card.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.75); }
+  .plan-card:active { transform: scale(0.985); }
+  .plan-card.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.78); }
   .plan-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .plan-name { font-size: 13px; font-weight: 700; }
-  .plan-tag { font-size: 10px; padding: 2px 6px; border-radius: 6px; background: rgba(245, 158, 11, 0.22); color: #fcd34d; font-weight: 700; }
-  .plan-desc { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.42; }
+  .plan-name { font-size: 12.5px; font-weight: 700; line-height: 1.3; }
+  .plan-tag {
+    font-size: 10px; padding: 2px 6px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+    background: rgba(245, 158, 11, 0.24); color: #fcd34d; font-weight: 700;
+  }
+  .plan-tag.alt {
+    background: rgba(148, 163, 184, 0.18); color: #cbd5e1;
+  }
+  .plan-desc { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.44; }
 
-  .swatch-btn {
-    padding: 8px 9px; border-radius: 10px; border: 1px solid var(--panel-border);
+  /* 一键整屋软装搭配 6套 */
+  #preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .preset-btn {
+    padding: 8px 9px; border-radius: 11px; border: 1px solid var(--panel-border);
     background: rgba(255,255,255,0.04); color: var(--text); cursor: pointer;
-    text-align: left; display: flex; align-items: center; gap: 8px; min-height: 44px;
+    text-align: left; display: flex; align-items: center; gap: 8px; min-height: 50px;
+    transition: all 0.15s ease;
   }
-  .swatch-btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); }
-  .sw-circle {
-    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
-    border: 2px solid rgba(255,255,255,0.35);
+  .preset-btn:active { transform: scale(0.97); }
+  .preset-btn.active {
+    background: rgba(56, 189, 248, 0.18); border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.28);
   }
-  .sw-label { font-size: 12px; font-weight: 700; line-height: 1.2; }
-  .sw-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .preset-dots {
+    display: flex; flex-direction: column; gap: 3px; flex-shrink: 0;
+    padding: 3px; border-radius: 999px; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .p-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.38);
+  }
+  .sw-label { font-size: 12px; font-weight: 700; line-height: 1.25; }
+  .sw-sub { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
 
-  /* 屏幕色彩一行横排胶囊 */
-  .screen-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* 单品自由混搭调色 */
+  .sub-label {
+    font-size: 11px; font-weight: 600; color: #cbd5e1;
+    margin: 10px 0 6px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sub-label:first-of-type { margin-top: 2px; }
+  .sub-hint { font-size: 10px; color: var(--muted); font-weight: 500; }
+
+  .mini-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .mini-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+
+  .mini-swatch {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    padding: 7px 3px; min-height: 54px; border-radius: 10px;
+    border: 1px solid var(--panel-border); background: rgba(255,255,255,0.04);
+    color: #e2e8f0; cursor: pointer; transition: all 0.15s ease;
+  }
+  .mini-swatch:active { transform: scale(0.95); }
+  .mini-swatch.active {
+    background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #fff;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
+  }
+  .mini-dot {
+    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.34);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.18), 0 2px 5px rgba(0,0,0,0.35);
+  }
+  .mini-dot.none-dot {
+    background: transparent;
+    border: 1.5px dashed rgba(255,255,255,0.52);
+    box-shadow: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .mini-dot.none-dot::after {
+    content: "";
+    position: absolute;
+    left: -3px; top: 50%;
+    width: 26px; height: 1.8px;
+    background: rgba(248, 113, 113, 0.9);
+    transform: translateY(-50%) rotate(-45deg);
+  }
+  .mini-name { font-size: 10.5px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+
+  /* 屏幕色彩胶囊 6个 3x2 */
+  .screen-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .scr-chip {
-    flex: 1 1 calc(33% - 6px); min-width: 86px; min-height: 38px;
-    padding: 6px 8px; border-radius: 9px; border: 1px solid var(--panel-border);
+    min-height: 38px; padding: 6px 6px; border-radius: 9px;
+    border: 1px solid var(--panel-border);
     background: rgba(255,255,255,0.05); color: #e2e8f0; font-size: 11px; font-weight: 700;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: all 0.15s ease; white-space: nowrap;
   }
-  .scr-chip.active { background: rgba(56,189,248,0.2); border-color: var(--accent); color: #fff; }
-  .scr-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .scr-chip:active { transform: scale(0.96); }
+  .scr-chip.active { background: rgba(56,189,248,0.22); border-color: var(--accent); color: #fff; }
+  .scr-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 
   .lock-note {
     padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,0.05);
@@ -259,7 +326,7 @@
     .brand p { display: none; }
     .brand h1 { font-size: 13px; }
     #mode-bar { display: none; }
-    #drawer { width: min(334px, calc(100vw - 24px)); }
+    #drawer { width: min(344px, calc(100vw - 24px)); }
   }
 </style>
 </head>
@@ -273,17 +340,17 @@
   <div id="vf-frame" class="vf-frame portrait">
     <div class="vf-hud-top">
       <span id="vf-badge" class="vf-badge">9:16 竖屏直播取景预览</span>
-      <span id="vf-lens" class="vf-badge" style="background:rgba(15,23,42,0.8)">机位A · 俯拍全景</span>
+      <span id="vf-lens" class="vf-badge" style="background:rgba(15,23,42,0.8)">机位A · 满屏直播俯拍</span>
     </div>
     <div id="vf-live-hud" class="vf-title-overlay">
       <div class="vf-metrics">
-        <span>无人算力池 <b>20台在线</b></span>
+        <span>东侧算力屏墙 <b>15台在线</b></span>
         <span>AI 吞吐 <b>76.8亿 Token</b></span>
       </div>
       <div class="vf-topic">上方挑空自然留白：叠加实时数据面板与今日话题</div>
     </div>
     <div class="vf-caption">
-      <span id="vf-hint">前景米白升降桌 + 20台无椅算力矩阵 + 深灰手写大屏</span>
+      <span id="vf-hint">前景东北角深灰大屏 + 东侧15台算力屏墙 + 20座沙龙区</span>
       <span>11.55m × 6.95m 实景比例</span>
     </div>
   </div>
@@ -294,8 +361,8 @@
   <div class="glass brand">
     <div class="brand-dot"></div>
     <div>
-      <h1>深圳新办公室 · 3D 规划 V2</h1>
-      <p>20台无椅紧凑算力池 · 员工3工位 · 沙龙/直播/演讲/办公</p>
+      <h1>深圳新办公室 · 3D 定制 V3</h1>
+      <p>东侧15台无椅算力墙 · 东北隐蔽主控位 · 20座沙龙 · 多色桌椅混搭</p>
     </div>
   </div>
 
@@ -314,55 +381,187 @@
 <aside id="drawer" class="glass">
   <div class="drawer-scroll">
     <div>
-      <div class="sec-title"><span>一、空间布局方案</span><span>20台无椅 + 员工3工位</span></div>
+      <div class="sec-title"><span>一、空间布局方案</span><span>定制首选 · 多方案对比</span></div>
       <div class="card-list" id="plan-list">
-        <button class="plan-card active" data-plan="1">
-          <div class="plan-head"><span class="plan-name">方案一 · 立体算力墙 + 开放沙龙厅</span><span class="plan-tag">第一推荐</span></div>
+        <button class="plan-card active" data-plan="3">
+          <div class="plan-head"><span class="plan-name">方案三定制 · 东侧15机屏墙 + 20座大沙龙</span><span class="plan-tag">厂长定制首选</span></div>
+          <div class="plan-desc">砍掉北东架改东侧15台3层紧凑屏墙；米白升降桌移东北内角防曝光；直播时深灰大屏推东北角全屏环绕；中南释放20座大沙龙。</div>
+        </button>
+        <button class="plan-card" data-plan="1">
+          <div class="plan-head"><span class="plan-name">方案一 · 立体算力墙 + 开放沙龙厅</span><span class="plan-tag alt">备选参考</span></div>
           <div class="plan-desc">北墙双层紧凑摆满20台无椅电脑仅占0.7m进深，释放近40㎡开放区轻松办15人沙龙，南墙西段设员工3工位。</div>
         </button>
         <button class="plan-card" data-plan="2">
-          <div class="plan-head"><span class="plan-name">方案二 · 地插算力岛 + 北墙员工区</span><span class="plan-tag" style="background:rgba(56,189,248,0.2);color:#7dd3fc">第二推荐</span></div>
+          <div class="plan-head"><span class="plan-name">方案二 · 地插算力岛 + 北墙员工区</span><span class="plan-tag alt">备选参考</span></div>
           <div class="plan-desc">1组双面双层紧致算力岛压住3地插收20台无椅电脑，员工3工位独立在北墙，南半区全留白给沙龙与演讲。</div>
         </button>
-        <button class="plan-card" data-plan="3">
-          <div class="plan-head"><span class="plan-name">方案三 · L型算力角 + 南墙沙龙影棚</span><span class="plan-tag" style="background:rgba(168,85,247,0.22);color:#d8b4fe">第三推荐</span></div>
-          <div class="plan-desc">东北角L型双层排20台无椅电脑环抱升降桌，北墙西段放员工3工位进门即达，南墙大屏常驻免拆灯兼办沙龙。</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title"><span>二、一键整屋软装搭配</span><span>6套成套方案</span></div>
+      <div id="preset-grid">
+        <button class="preset-btn active" data-preset="geek_bw">
+          <span class="preset-dots">
+            <span class="p-dot" style="background:#252932"></span>
+            <span class="p-dot" style="background:#22262f"></span>
+            <span class="p-dot" style="background:#38bdf8"></span>
+          </span>
+          <div><div class="sw-label">极简黑白极客</div><div class="sw-sub">炭黑桌 + 炭黑椅</div></div>
+        </button>
+        <button class="preset-btn" data-preset="walnut_gold">
+          <span class="preset-dots">
+            <span class="p-dot" style="background:#5c3d28"></span>
+            <span class="p-dot" style="background:#a65e32"></span>
+            <span class="p-dot" style="background:#f59e0b"></span>
+          </span>
+          <div><div class="sw-label">胡桃黑金商务</div><div class="sw-sub">胡桃桌 + 焦糖棕椅</div></div>
+        </button>
+        <button class="preset-btn" data-preset="cream_pure">
+          <span class="preset-dots">
+            <span class="p-dot" style="background:#efede7"></span>
+            <span class="p-dot" style="background:#b8b0a4"></span>
+            <span class="p-dot" style="background:#f8fafc"></span>
+          </span>
+          <div><div class="sw-label">奶油米白通透</div><div class="sw-sub">柔白桌 + 燕麦米椅</div></div>
+        </button>
+        <button class="preset-btn" data-preset="oak_salon">
+          <span class="preset-dots">
+            <span class="p-dot" style="background:#c29b70"></span>
+            <span class="p-dot" style="background:#4d5d46"></span>
+            <span class="p-dot" style="background:#22c55e"></span>
+          </span>
+          <div><div class="sw-label">暖木森系沙龙</div><div class="sw-sub">浅橡桌 + 橄榄绿椅</div></div>
+        </button>
+        <button class="preset-btn" data-preset="navy_tech">
+          <span class="preset-dots">
+            <span class="p-dot" style="background:#47505e"></span>
+            <span class="p-dot" style="background:#263b5e"></span>
+            <span class="p-dot" style="background:#38bdf8"></span>
+          </span>
+          <div><div class="sw-label">深蓝科技指挥</div><div class="sw-sub">太空灰桌 + 藏蓝椅</div></div>
+        </button>
+        <button class="preset-btn" data-preset="mocha_lux">
+          <span class="preset-dots">
+            <span class="p-dot" style="background:#3d3028"></span>
+            <span class="p-dot" style="background:#6b4e3d"></span>
+            <span class="p-dot" style="background:#f59e0b"></span>
+          </span>
+          <div><div class="sw-label">暖咖意式轻奢</div><div class="sw-sub">烟熏橡桌 + 暖咖皮椅</div></div>
         </button>
       </div>
     </div>
 
     <div>
-      <div class="sec-title"><span>二、新购办公桌配色</span><span>原房白墙与地砖不动</span></div>
-      <div class="card-grid" id="desk-color-grid">
-        <button class="swatch-btn active" data-deskcolor="charcoal">
-          <span class="sw-circle" style="background:#232730"></span>
-          <div><div class="sw-label">哑光炭黑</div><div class="sw-sub">极简黑白高对比</div></div>
+      <div class="sec-title"><span>三、单品自由混搭调色</span><span>桌8 · 椅8 · 毯5 · 屏6</span></div>
+
+      <div class="sub-label"><span>办公桌与算力架配色</span><span class="sub-hint">8色可选</span></div>
+      <div class="mini-grid-4" id="desk-color-grid">
+        <button class="mini-swatch active" data-deskcolor="charcoal">
+          <span class="mini-dot" style="background:#252932"></span>
+          <span class="mini-name">炭黑</span>
         </button>
-        <button class="swatch-btn" data-deskcolor="walnut">
-          <span class="sw-circle" style="background:#5c3d28"></span>
-          <div><div class="sw-label">深胡桃木</div><div class="sw-sub">呼应原木展示柜</div></div>
+        <button class="mini-swatch" data-deskcolor="walnut">
+          <span class="mini-dot" style="background:#5c3d28"></span>
+          <span class="mini-name">深胡桃</span>
         </button>
-        <button class="swatch-btn" data-deskcolor="ivory">
-          <span class="sw-circle" style="background:#eceae4"></span>
-          <div><div class="sw-label">极简柔白</div><div class="sw-sub">与米白升降桌统一</div></div>
+        <button class="mini-swatch" data-deskcolor="ivory">
+          <span class="mini-dot" style="background:#efede7"></span>
+          <span class="mini-name">极简白</span>
         </button>
-        <button class="swatch-btn" data-deskcolor="oak">
-          <span class="sw-circle" style="background:#b9946b"></span>
-          <div><div class="sw-label">温润浅橡木</div><div class="sw-sub">沙龙亲和商务感</div></div>
+        <button class="mini-swatch" data-deskcolor="oak">
+          <span class="mini-dot" style="background:#c29b70"></span>
+          <span class="mini-name">浅橡木</span>
+        </button>
+        <button class="mini-swatch" data-deskcolor="spacegray">
+          <span class="mini-dot" style="background:#47505e"></span>
+          <span class="mini-name">太空灰</span>
+        </button>
+        <button class="mini-swatch" data-deskcolor="smokedoak">
+          <span class="mini-dot" style="background:#3d3028"></span>
+          <span class="mini-name">烟熏橡</span>
+        </button>
+        <button class="mini-swatch" data-deskcolor="mistgray">
+          <span class="mini-dot" style="background:#9ca3af"></span>
+          <span class="mini-name">雾冷灰</span>
+        </button>
+        <button class="mini-swatch" data-deskcolor="ashwood">
+          <span class="mini-dot" style="background:#d8c7ae"></span>
+          <span class="mini-name">白蜡木</span>
         </button>
       </div>
-    </div>
 
-    <div>
-      <div class="sec-title"><span>三、屏幕显示色彩主题</span><span>20台电脑+手写大屏</span></div>
+      <div class="sub-label"><span>椅子与20座沙龙凳配色</span><span class="sub-hint">老板/员工/沙龙同步</span></div>
+      <div class="mini-grid-4" id="chair-color-grid">
+        <button class="mini-swatch active" data-chaircolor="charcoal">
+          <span class="mini-dot" style="background:#22262f"></span>
+          <span class="mini-name">炭黑</span>
+        </button>
+        <button class="mini-swatch" data-chaircolor="caramel">
+          <span class="mini-dot" style="background:#a65e32"></span>
+          <span class="mini-name">焦糖棕</span>
+        </button>
+        <button class="mini-swatch" data-chaircolor="oatmeal">
+          <span class="mini-dot" style="background:#b8b0a4"></span>
+          <span class="mini-name">燕麦灰</span>
+        </button>
+        <button class="mini-swatch" data-chaircolor="navy">
+          <span class="mini-dot" style="background:#263b5e"></span>
+          <span class="mini-name">午夜蓝</span>
+        </button>
+        <button class="mini-swatch" data-chaircolor="olive">
+          <span class="mini-dot" style="background:#4d5d46"></span>
+          <span class="mini-name">橄榄绿</span>
+        </button>
+        <button class="mini-swatch" data-chaircolor="mocha">
+          <span class="mini-dot" style="background:#6b4e3d"></span>
+          <span class="mini-name">高级咖</span>
+        </button>
+        <button class="mini-swatch" data-chaircolor="silver">
+          <span class="mini-dot" style="background:#9aa3b2"></span>
+          <span class="mini-name">浅云灰</span>
+        </button>
+        <button class="mini-swatch" data-chaircolor="burgundy">
+          <span class="mini-dot" style="background:#6e2c35"></span>
+          <span class="mini-name">酒红色</span>
+        </button>
+      </div>
+
+      <div class="sub-label"><span>地毯配色</span><span class="sub-hint">5色含无地毯</span></div>
+      <div class="mini-grid-5" id="carpet-color-grid">
+        <button class="mini-swatch active" data-carpetcolor="slate">
+          <span class="mini-dot" style="background:#3b4250"></span>
+          <span class="mini-name">深烟灰</span>
+        </button>
+        <button class="mini-swatch" data-carpetcolor="fog">
+          <span class="mini-dot" style="background:#a8b0bc"></span>
+          <span class="mini-name">浅雾灰</span>
+        </button>
+        <button class="mini-swatch" data-carpetcolor="sand">
+          <span class="mini-dot" style="background:#c6b9a6"></span>
+          <span class="mini-name">暖燕麦</span>
+        </button>
+        <button class="mini-swatch" data-carpetcolor="midnight">
+          <span class="mini-dot" style="background:#25324a"></span>
+          <span class="mini-name">深藏蓝</span>
+        </button>
+        <button class="mini-swatch" data-carpetcolor="none">
+          <span class="mini-dot none-dot"></span>
+          <span class="mini-name">无地毯</span>
+        </button>
+      </div>
+
+      <div class="sub-label"><span>屏幕显示色彩</span><span class="sub-hint">算力屏墙 + 手写大屏</span></div>
       <div class="screen-chips" id="screen-color-grid">
         <button class="scr-chip active" data-scrcolor="cyan"><span class="scr-dot" style="background:#38bdf8"></span>冰蓝科技</button>
-        <button class="scr-chip" data-scrcolor="green"><span class="scr-dot" style="background:#22c55e"></span>矩阵极客绿</button>
+        <button class="scr-chip" data-scrcolor="green"><span class="scr-dot" style="background:#22c55e"></span>极客绿</button>
         <button class="scr-chip" data-scrcolor="gold"><span class="scr-dot" style="background:#f59e0b"></span>黑金琥珀</button>
         <button class="scr-chip" data-scrcolor="bw"><span class="scr-dot" style="background:#f8fafc"></span>黑白板书</button>
         <button class="scr-chip" data-scrcolor="purple"><span class="scr-dot" style="background:#a855f7"></span>霓虹紫电</button>
+        <button class="scr-chip" data-scrcolor="aurora"><span class="scr-dot" style="background:#2dd4bf"></span>极光青白</button>
       </div>
-      <div class="lock-note" style="margin-top:8px">
+
+      <div class="lock-note" style="margin-top:9px">
         已按原房与自有设备实景锁定：原房纯白墙面与浅灰地砖不改色；自带升降桌固定为米白色；手写大屏固定为深灰色金属外壳。
       </div>
     </div>
@@ -453,16 +652,16 @@
 <div id="cam-dock" class="glass">
   <button class="cam-btn active" data-view="orbit">🌐 自由3D</button>
   <button class="cam-btn" data-view="top">📐 2D平面图</button>
-  <button class="cam-btn" data-view="camA"><span class="dot-a"></span>机位A·直播俯拍</button>
-  <button class="cam-btn" data-view="camB"><span class="dot-b"></span>机位B·沙龙全景</button>
+  <button class="cam-btn" data-view="camA"><span class="dot-a"></span>机位A·满屏直播俯拍</button>
+  <button class="cam-btn" data-view="camB"><span class="dot-b"></span>机位B·20座沙龙全景</button>
   <button class="cam-btn" data-view="camC"><span class="dot-c"></span>机位C·年度演讲</button>
-  <button class="cam-btn" data-view="camD"><span class="dot-d"></span>机位D·短视频屏</button>
+  <button class="cam-btn" data-view="camD"><span class="dot-d"></span>机位D·东北屏幕近景</button>
 </div>
 
 <div id="toast">已提示</div>
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

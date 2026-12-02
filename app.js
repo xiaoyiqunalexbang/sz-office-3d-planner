@@ -1,10 +1,10 @@
-/* 深圳新办公室 3D 交互空间规划器 V2
- * 迭代要点：
- * 1. 算力池 20 台电脑零椅子、紧凑双层阶梯立体排布，大幅释放厅内面积
- * 2. 专门配置员工 3 人正式办公工位（带 3 把人体工学椅）
- * 3. 四大模式重构为：日常办公 / 直播模式 / 沙龙模式（展开15座观众席）/ 年度演讲（线上为主）
- * 4. 原房纯白墙体与浅灰白地砖永久锁定不改色，配色专管新购办公桌颜色 + 屏幕显示色彩主题
- * 5. 自有设备外观按实景锁定：米白色电动升降桌 + 深灰色外壳手写大显示屏
+/* 深圳新办公室 3D 交互空间规划器 V3 定制版
+ * 核心升级：
+ * 1. 默认启动进入厂长拍板【方案三】：砍掉北东算力架，东侧单组 15 台紧凑三层（3×5）无椅算力屏墙
+ * 2. 厂长米白电动升降桌移入北东隐蔽角落，沙龙客背对不看见；直播时面对东北手写大屏 + 东侧15台屏墙
+ * 3. 沙龙观众席大扩容至 20 座（4排×5列），通道宽敞零穿模
+ * 4. 全面升级多维度配色：8种新购办公桌色 + 8种椅凳色 + 5种地毯色（含无地毯） + 6种屏幕色 + 6套一键整屋软装搭配
+ * 5. 原房硬装与自有设备（米白升降桌 + 深灰外壳手写大屏）永久锁定真实外观不改色
  */
 (function () {
   'use strict';
@@ -16,43 +16,41 @@
   const WEST_X = -1.65; // 西侧复式与东侧挑空大厅分界
   const MEZZ_Y = 2.65;  // 二层夹层楼板高
 
-  // ==================== 2. 新购办公桌配色方案（绝不改墙体与地板） ====================
+  // ==================== 2. 多维度软装配色系统（绝不改原房硬装与自有设备） ====================
+  // 2.1 新购办公桌配色（8种：算力屏墙框架/台面 + 员工3工位）
   const DESK_COLORS = {
-    charcoal: {
-      name: '哑光炭黑',
-      top: 0x252932,
-      leg: 0x161920,
-      rack: 0x1c2028,
-      staffChair: 0x22262f,
-      carpet: 0x3b4250
-    },
-    walnut: {
-      name: '深胡桃木',
-      top: 0x5c3d28,
-      leg: 0x1c1c20,
-      rack: 0x252220,
-      staffChair: 0x2e3138,
-      carpet: 0x5a5248
-    },
-    ivory: {
-      name: '极简柔白',
-      top: 0xefede7,
-      leg: 0xcbd0d8,
-      rack: 0xd9dde4,
-      staffChair: 0x64748b,
-      carpet: 0x9aa3b2
-    },
-    oak: {
-      name: '温润浅橡木',
-      top: 0xc29b70,
-      leg: 0x2a2d34,
-      rack: 0x333740,
-      staffChair: 0x475569,
-      carpet: 0x7b756b
-    }
+    charcoal:  { name: '哑光炭黑',   top: 0x252932, leg: 0x161920, rack: 0x1c2028 },
+    walnut:    { name: '深胡桃木',   top: 0x5c3d28, leg: 0x1c1c20, rack: 0x252220 },
+    ivory:     { name: '极简柔白',   top: 0xefede7, leg: 0xcbd0d8, rack: 0xd9dde4 },
+    oak:       { name: '温润浅橡木', top: 0xc29b70, leg: 0x2a2d34, rack: 0x333740 },
+    spacegray: { name: '深空枪灰',   top: 0x47505e, leg: 0x20252e, rack: 0x2c323e },
+    smokedoak: { name: '烟熏黑橡',   top: 0x3d332c, leg: 0x181615, rack: 0x26211d },
+    mistgray:  { name: '柔雾浅灰',   top: 0x9aa3b2, leg: 0x3e4552, rack: 0x525a68 },
+    ashwood:   { name: '日式白蜡木', top: 0xd6c3a5, leg: 0xd8dde4, rack: 0xbec5cf }
   };
 
-  // ==================== 3. 屏幕显示色彩主题（20台算力屏 + 手写大屏独立可调） ====================
+  // 2.2 椅子与沙龙凳配色（8种：老板主椅 + 员工3把工学椅 + 沙龙20座观众椅）
+  const CHAIR_COLORS = {
+    charcoal: { name: '炭黑',       hex: 0x22262f },
+    caramel:  { name: '焦糖马鞍棕', hex: 0xa65e32 },
+    oatmeal:  { name: '燕麦米灰',   hex: 0xb8b0a4 },
+    navy:     { name: '午夜藏蓝',   hex: 0x263b5e },
+    olive:    { name: '复古橄榄绿', hex: 0x4d5d46 },
+    mocha:    { name: '高级暖咖',   hex: 0x6b4e3d },
+    silver:   { name: '极简浅云灰', hex: 0x9aa3b2 },
+    burgundy: { name: '勃艮第酒红', hex: 0x6e2c35 }
+  };
+
+  // 2.3 地毯配色（5种：none 直接隐藏地毯露出原房浅灰地砖）
+  const CARPET_COLORS = {
+    slate:    { name: '深岩灰',           hex: 0x3b4250 },
+    fog:      { name: '浅雾灰',           hex: 0xa8b0bc },
+    sand:     { name: '暖沙米',           hex: 0xc6b9a6 },
+    midnight: { name: '午夜藏蓝',         hex: 0x25324a },
+    none:     { name: '无地毯(原房地砖)', hex: null }
+  };
+
+  // 2.4 屏幕显示色彩主题（6种：15台算力屏 + 员工/主控屏 + 手写大屏独立可调）
   const SCREEN_THEMES = {
     cyan: {
       name: '冰蓝科技',
@@ -118,10 +116,33 @@
       wbText: '#faf5ff',
       wbAccent: '#c084fc',
       glowHex: 0xa855f7
+    },
+    aurora: {
+      name: '极光青白',
+      bg: '#061218',
+      panel: '#0d222c',
+      primary: '#2dd4bf',
+      secondary: '#e0f2fe',
+      accent: '#38bdf8',
+      text: '#f0fdfa',
+      wbBg: '#091820',
+      wbText: '#ffffff',
+      wbAccent: '#2dd4bf',
+      glowHex: 0x2dd4bf
     }
   };
 
-  // ==================== 4. 新四大场景模式 ====================
+  // 2.5 一键整屋软装搭配预设（6套）
+  const PRESETS = {
+    geek_bw:     { name: '极简黑白极客', desk: 'charcoal',  chair: 'charcoal', carpet: 'slate',    scr: 'cyan' },
+    walnut_gold: { name: '胡桃黑金商务', desk: 'walnut',    chair: 'caramel',  carpet: 'sand',     scr: 'gold' },
+    cream_pure:  { name: '奶油米白通透', desk: 'ivory',     chair: 'oatmeal',  carpet: 'fog',      scr: 'bw' },
+    oak_salon:   { name: '暖木森系沙龙', desk: 'oak',       chair: 'olive',    carpet: 'sand',     scr: 'green' },
+    navy_tech:   { name: '深蓝科技指挥', desk: 'spacegray', chair: 'navy',     carpet: 'midnight', scr: 'purple' },
+    mocha_lux:   { name: '暖咖意式轻奢', desk: 'smokedoak', chair: 'mocha',    carpet: 'sand',     scr: 'gold' }
+  };
+
+  // ==================== 3. 四大场景模式 ====================
   const MODES = {
     office: {
       name: '日常办公',
@@ -130,7 +151,7 @@
       ambientMul: 1.0,
       sunMul: 1.15,
       spotMul: 0.65,
-      screenMul: 0.85,
+      screenMul: 0.88,
       showSalon: false,
       screenPosKey: 'default'
     },
@@ -169,7 +190,7 @@
     }
   };
 
-  // ==================== 5. 动态 Canvas 纹理（支持一键重绘屏幕色彩） ====================
+  // ==================== 4. 动态 Canvas 纹理（15台算力屏 + 深灰手写大屏） ====================
   const screenCanvases = [0, 1, 2].map(() => {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 288;
@@ -187,7 +208,7 @@
   })();
 
   function redrawAllScreens(themeKey) {
-    const st = SCREEN_THEMES[themeKey];
+    const st = SCREEN_THEMES[themeKey] || SCREEN_THEMES.cyan;
     screenCanvases.forEach((sc, variant) => {
       const g = sc.g;
       g.fillStyle = st.bg;
@@ -200,7 +221,7 @@
       });
       g.fillStyle = st.text;
       g.font = 'bold 12px monospace';
-      g.fillText(variant === 0 ? 'COMPUTE POOL · 20 NODES ONLINE' : variant === 1 ? 'AI AGENT TELEMETRY · LIVE' : 'MULTI-MODEL CLUSTER · RUNNING', 70, 18);
+      g.fillText(variant === 0 ? 'COMPUTE WALL · 15 NODES ONLINE' : variant === 1 ? 'AI AGENT TELEMETRY · LIVE' : 'MULTI-MODEL CLUSTER · RUNNING', 70, 18);
 
       if (variant === 0) {
         const palette = [st.primary, st.secondary, st.accent, st.text];
@@ -222,7 +243,7 @@
         g.fillText('76.8 亿', 22, 82);
         g.fillStyle = st.text;
         g.font = '14px sans-serif';
-        g.fillText('20台无人算力池实时吞吐', 22, 104);
+        g.fillText('15台三层算力屏墙实时吞吐', 22, 104);
         for (let i = 0; i < 12; i++) {
           const bh = 38 + ((i * 29) % 116);
           g.fillStyle = i % 2 === 0 ? st.primary : st.secondary;
@@ -230,18 +251,18 @@
         }
       } else {
         for (let r = 0; r < 3; r++) {
-          for (let k = 0; k < 4; k++) {
-            const x = 18 + k * 122, y = 44 + r * 78;
+          for (let k = 0; k < 5; k++) {
+            const x = 14 + k * 98, y = 44 + r * 78;
             g.fillStyle = st.panel;
             g.strokeStyle = (r + k) % 2 === 0 ? st.primary : st.accent;
             g.lineWidth = 2;
-            g.fillRect(x, y, 108, 64);
-            g.strokeRect(x, y, 108, 64);
+            g.fillRect(x, y, 88, 64);
+            g.strokeRect(x, y, 88, 64);
             g.fillStyle = st.text;
-            g.font = 'bold 12px monospace';
-            g.fillText('GPU-' + String(r * 4 + k + 1).padStart(2, '0'), x + 10, y + 22);
+            g.font = 'bold 11px monospace';
+            g.fillText('NODE-' + String(r * 5 + k + 1).padStart(2, '0'), x + 8, y + 22);
             g.fillStyle = st.primary;
-            g.fillRect(x + 10, y + 36, 32 + ((r * 19 + k * 23) % 60), 10);
+            g.fillRect(x + 8, y + 36, 26 + ((r * 19 + k * 23) % 46), 10);
           }
         }
       }
@@ -258,15 +279,15 @@
     for (let y = 0; y < 576; y += 48) { wg.beginPath(); wg.moveTo(0, y); wg.lineTo(1024, y); wg.stroke(); }
 
     wg.fillStyle = st.wbText;
-    wg.font = 'bold 46px "PingFang SC", sans-serif';
-    wg.fillText('一人公司 × 20台 AI 算力军团核心架构', 64, 96);
+    wg.font = 'bold 44px "PingFang SC", sans-serif';
+    wg.fillText('一人公司 × 15台三层算力屏墙核心架构', 64, 96);
     wg.fillStyle = st.wbAccent;
-    wg.fillRect(64, 118, 380, 5);
+    wg.fillRect(64, 118, 410, 5);
 
     const boxes = [
-      { x: 64, y: 175, w: 260, h: 145, t: '01 · 强人设内容', s: '短视频 + 直播高密度获客' },
-      { x: 382, y: 175, w: 260, h: 145, t: '02 · 20台算力池', s: '无人值守全天候并行运转' },
-      { x: 700, y: 175, w: 260, h: 145, t: '03 · 沙龙与年度演讲', s: '线上线下高客单信任转化' }
+      { x: 64,  y: 175, w: 260, h: 145, t: '01 · 满屏直播间', s: '东北角大屏 + 15台三层屏墙' },
+      { x: 382, y: 175, w: 260, h: 145, t: '02 · 15台算力墙', s: '3层×5列无人值守全天候并行' },
+      { x: 700, y: 175, w: 260, h: 145, t: '03 · 20座沙龙厅', s: '南墙白墙免逆光高客单转化' }
     ];
     boxes.forEach((b, idx) => {
       wg.strokeStyle = idx === 1 ? st.wbAccent : 'rgba(255,255,255,0.55)';
@@ -276,7 +297,7 @@
       wg.font = 'bold 26px "PingFang SC", sans-serif';
       wg.fillText(b.t, b.x + 20, b.y + 56);
       wg.fillStyle = 'rgba(255,255,255,0.78)';
-      wg.font = '20px "PingFang SC", sans-serif';
+      wg.font = '19px "PingFang SC", sans-serif';
       wg.fillText(b.s, b.x + 20, b.y + 104);
       if (idx < 2) {
         wg.strokeStyle = st.wbAccent;
@@ -298,7 +319,7 @@
     wbCanvas.tex.needsUpdate = true;
   }
 
-  // ==================== 6. Three.js 场景与原房固定材质初始化 ====================
+  // ==================== 5. Three.js 场景与材质初始化 ====================
   const wrap = document.getElementById('canvas-wrap');
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x161b26);
@@ -344,21 +365,21 @@
   scene.add(sunLight);
 
   const spotMain = new THREE.SpotLight(0xfff0d6, 1.2, 16, Math.PI / 3.0, 0.55, 1.2);
-  spotMain.position.set(0.2, 4.9, 0.2);
-  spotMain.target.position.set(0.2, 0.8, 0.2);
+  spotMain.position.set(0.8, 4.9, -0.2);
+  spotMain.target.position.set(2.4, 0.8, -1.6);
   scene.add(spotMain, spotMain.target);
 
-  const spotMatrix = new THREE.SpotLight(0x38bdf8, 0.75, 14, Math.PI / 2.6, 0.65, 1.2);
-  spotMatrix.position.set(2.2, 4.9, -2.0);
-  spotMatrix.target.position.set(2.2, 0.9, -2.6);
+  const spotMatrix = new THREE.SpotLight(0x38bdf8, 0.78, 14, Math.PI / 2.5, 0.65, 1.2);
+  spotMatrix.position.set(3.2, 4.9, -0.2);
+  spotMatrix.target.position.set(5.0, 1.1, 0.05);
   scene.add(spotMatrix, spotMatrix.target);
 
   const spotStage = new THREE.SpotLight(0xfff1dc, 0.95, 14, Math.PI / 2.8, 0.6, 1.2);
-  spotStage.position.set(2.6, 4.8, 1.5);
-  spotStage.target.position.set(2.6, 1.1, 2.2);
+  spotStage.position.set(1.95, 4.8, 1.4);
+  spotStage.target.position.set(1.95, 1.2, 2.8);
   scene.add(spotStage, spotStage.target);
 
-  // 原房硬装材质（永久锁定按实拍视频，不随办公桌配色改变！）
+  // 原房硬装材质与自有设备固定材质（永久锁定按实景，不随任何配色改变！）
   const FIXED_MAT = {
     wallWhite: new THREE.MeshStandardMaterial({ color: 0xf2f3f5, roughness: 0.88, metalness: 0.01 }),
     wallSoft: new THREE.MeshStandardMaterial({ color: 0xe7e9ed, roughness: 0.86 }),
@@ -376,25 +397,29 @@
     sofa2F: new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.86 }),
     blanket: new THREE.MeshStandardMaterial({ color: 0xe8d9c5, roughness: 0.92 }),
     pillow: new THREE.MeshStandardMaterial({ color: 0xc97340, roughness: 0.85 }),
-    // 厂长自有两件核心装备（永久锁定真实颜色！）
+    // 自有两件核心装备（永久锁定真实颜色！）
     bossDeskIvoryTop: new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.52, metalness: 0.04 }),
     bossDeskIvoryLeg: new THREE.MeshStandardMaterial({ color: 0xe9e3d8, roughness: 0.45, metalness: 0.2 }),
-    bossChair: new THREE.MeshStandardMaterial({ color: 0x2b303a, roughness: 0.65 }),
     screenDarkGrayShell: new THREE.MeshStandardMaterial({ color: 0x3c414d, roughness: 0.42, metalness: 0.55 }),
-    salonChairSeat: new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.78 }),
     salonChairLeg: new THREE.MeshStandardMaterial({ color: 0x272c35, roughness: 0.4, metalness: 0.65 })
   };
 
-  // 可换色的新购办公桌与员工椅材质（只改新买的桌椅！）
+  // 可换色的新购办公桌材质（8色）
   const DESK_MAT = {
     top: new THREE.MeshStandardMaterial({ color: DESK_COLORS.charcoal.top, roughness: 0.56, metalness: 0.06 }),
     leg: new THREE.MeshStandardMaterial({ color: DESK_COLORS.charcoal.leg, roughness: 0.42, metalness: 0.58 }),
-    rack: new THREE.MeshStandardMaterial({ color: DESK_COLORS.charcoal.rack, roughness: 0.45, metalness: 0.52 }),
-    staffChair: new THREE.MeshStandardMaterial({ color: DESK_COLORS.charcoal.staffChair, roughness: 0.68 }),
-    carpet: new THREE.MeshStandardMaterial({ color: DESK_COLORS.charcoal.carpet, roughness: 0.95 })
+    rack: new THREE.MeshStandardMaterial({ color: DESK_COLORS.charcoal.rack, roughness: 0.45, metalness: 0.52 })
   };
 
-  // ==================== 7. 构建原房 1:1 真实建筑本体 ====================
+  // 可换色的椅子与沙龙凳材质（8色：同时控制老板主椅 + 员工3把工学椅 + 沙龙20座观众椅）
+  const CHAIR_MAT = {
+    seat: new THREE.MeshStandardMaterial({ color: CHAIR_COLORS.charcoal.hex, roughness: 0.72, metalness: 0.04 })
+  };
+
+  // 可换色的地毯材质（5色含无地毯）
+  const CARPET_MAT = new THREE.MeshStandardMaterial({ color: CARPET_COLORS.slate.hex, roughness: 0.95 });
+
+  // ==================== 6. 构建原房 1:1 真实建筑本体 ====================
   const archGroup = new THREE.Group();
   scene.add(archGroup);
   const cutawayWalls = [];
@@ -545,15 +570,20 @@
 
   buildArchitecture();
 
-  // ==================== 8. 精细化家具工厂 ====================
-  const screenMeshes = [];
+  // ==================== 7. 精细化家具工厂 ====================
+  let screenMeshes = [];
 
-  function createSinglePC(variantIdx, compact = false) {
+  // sizeMode: 'full' | 'compact' | 'tier3'
+  function createSinglePC(variantIdx, sizeMode = 'full') {
     const g = new THREE.Group();
-    const mw = compact ? 0.48 : 0.56;
-    const mh = compact ? 0.29 : 0.34;
+    const isTier3 = sizeMode === 'tier3';
+    const isCompact = sizeMode === 'compact' || sizeMode === true;
+    const mw = isTier3 ? 0.46 : isCompact ? 0.48 : 0.56;
+    const mh = isTier3 ? 0.255 : isCompact ? 0.29 : 0.34;
+    const standClear = isTier3 ? 0.045 : 0.11;
+
     const bezel = new THREE.Mesh(new THREE.BoxGeometry(mw, mh, 0.025), FIXED_MAT.darkMetal);
-    bezel.position.set(0, mh / 2 + 0.11, 0);
+    bezel.position.set(0, mh / 2 + standClear, 0);
     bezel.castShadow = true;
     g.add(bezel);
 
@@ -565,19 +595,20 @@
       roughness: 0.18
     });
     screenMeshes.push(sMat);
-    const disp = new THREE.Mesh(new THREE.PlaneGeometry(mw - 0.025, mh - 0.025), sMat);
-    disp.position.set(0, mh / 2 + 0.11, 0.015);
+    const disp = new THREE.Mesh(new THREE.PlaneGeometry(mw - 0.024, mh - 0.024), sMat);
+    disp.position.set(0, mh / 2 + standClear, 0.015);
     g.add(disp);
 
-    addBox(g, 0.035, 0.12, 0.03, 0, 0.06, -0.015, FIXED_MAT.darkMetal, false, false);
-    addBox(g, 0.18, 0.014, 0.13, 0, 0.007, 0, FIXED_MAT.darkMetal, false, false);
+    const neckH = standClear + 0.02;
+    addBox(g, 0.035, neckH, 0.028, 0, neckH / 2, -0.015, FIXED_MAT.darkMetal, false, false);
+    addBox(g, isTier3 ? 0.16 : 0.18, 0.012, isTier3 ? 0.11 : 0.13, 0, 0.006, 0, FIXED_MAT.darkMetal, false, false);
     // 迷你算力主机盒
-    addBox(g, 0.14, 0.042, 0.14, mw * 0.32, 0.021, 0.04, FIXED_MAT.darkMetal, false, false);
+    addBox(g, 0.13, 0.038, 0.13, mw * 0.31, 0.019, isTier3 ? -0.04 : 0.04, FIXED_MAT.darkMetal, false, false);
     return g;
   }
 
   function createOfficeChair(matOverride) {
-    const cm = matOverride || DESK_MAT.staffChair;
+    const cm = matOverride || CHAIR_MAT.seat;
     const g = new THREE.Group();
     addBox(g, 0.48, 0.04, 0.06, 0, 0.06, 0, FIXED_MAT.darkMetal, false, false);
     addBox(g, 0.06, 0.04, 0.48, 0, 0.06, 0, FIXED_MAT.darkMetal, false, false);
@@ -587,57 +618,104 @@
     return g;
   }
 
-  // 【核心升级】紧凑双层立体算力台（零椅子！下层+上层双排紧凑放 10 台或双面 20 台）
-  function createCompactComputeRack(name, length, depth, colsPerRow, isDoubleSided) {
-    const group = new THREE.Group();
-    const deskH = 0.74;
-    const shelfH = 1.15;
+  // 【V3 核心】紧凑多层无椅算力屏墙（支持 2 层双层架 与 3 层 × 5 列 = 15 台零椅子立体屏墙）
+  function createThreeTierComputeWall(name, length = 2.75, depth = 0.62, cols = 5) {
+    return createCompactComputeRack(name, length, depth, cols, false, 3, cols * 3);
+  }
 
-    // 窄深主桌面 + 钢架腿（配色随 DESK_MAT 实时切换）
-    addBox(group, length, 0.045, depth, 0, deskH, 0, DESK_MAT.top);
+  function createCompactComputeRack(name, length, depth, colsPerRow, isDoubleSided, tiers = 2, maxCount = null) {
+    const group = new THREE.Group();
+    const isThreeTier = tiers === 3 && !isDoubleSided;
+    const deskH = isThreeTier ? 0.72 : 0.74;
+    const shelf2H = isThreeTier ? 1.08 : 1.15;
+    const shelf3H = 1.44;
     const lx = length / 2 - 0.10;
+
+    // 底层主桌面 + 三段钢架腿 + 隐藏式理线供电槽
+    addBox(group, length, 0.042, depth, 0, deskH, 0, DESK_MAT.top);
     addBox(group, 0.055, deskH, depth - 0.08, -lx, deskH / 2, 0, DESK_MAT.leg);
     addBox(group, 0.055, deskH, depth - 0.08, lx, deskH / 2, 0, DESK_MAT.leg);
-    if (length > 2.4) addBox(group, 0.055, deskH, depth - 0.08, 0, deskH / 2, 0, DESK_MAT.leg);
-    // 隐藏式理线供电槽
+    if (length > 2.2) addBox(group, 0.055, deskH, depth - 0.08, 0, deskH / 2, 0, DESK_MAT.leg);
     addBox(group, length - 0.2, 0.10, 0.14, 0, deskH - 0.10, 0, DESK_MAT.rack, false, false);
 
-    // 上层阶梯算力搁板（立体叠放第二层电脑，极度省地且像交易大屏墙！）
-    const shelfDepth = isDoubleSided ? depth * 0.62 : 0.28;
-    const shelfZ = isDoubleSided ? 0 : -depth / 2 + 0.16;
-    addBox(group, length - 0.06, 0.032, shelfDepth, 0, shelfH, shelfZ, DESK_MAT.top);
-    [-lx, 0, lx].forEach(px => {
-      addBox(group, 0.04, shelfH - deskH, 0.04, px, (deskH + shelfH) / 2, shelfZ, DESK_MAT.rack);
-    });
+    let placed = 0;
+    const canPlace = () => (maxCount == null || placed < maxCount);
+    const step = (length - 0.16) / colsPerRow;
+    const startX = -(length - 0.16) / 2 + step / 2;
 
-    const step = (length - 0.18) / colsPerRow;
-    const startX = -(length - 0.18) / 2 + step / 2;
+    if (isThreeTier) {
+      // 3层紧凑发光屏墙（总高约 1.76m，屏幕全部朝向 +Z）
+      const s2Depth = 0.34, s2Z = -0.10;
+      const s3Depth = 0.30, s3Z = -0.13;
+      addBox(group, length - 0.06, 0.03, s2Depth, 0, shelf2H, s2Z, DESK_MAT.top);
+      addBox(group, length - 0.06, 0.03, s3Depth, 0, shelf3H, s3Z, DESK_MAT.top);
 
-    // A 面（朝 +Z）：下层 colsPerRow 台 + 上层 colsPerRow 台
-    for (let i = 0; i < colsPerRow; i++) {
-      const px = startX + i * step;
-      const pcLow = createSinglePC(i, true);
-      pcLow.position.set(px, deskH + 0.024, isDoubleSided ? depth * 0.28 : 0.10);
-      group.add(pcLow);
+      // 4 根垂直立柱 + 背部横梁加固（屏幕墙支架感）
+      const postH = shelf3H - deskH + 0.02;
+      [-lx, -lx * 0.34, lx * 0.34, lx].forEach(px => {
+        addBox(group, 0.04, postH, 0.04, px, deskH + postH / 2, -depth / 2 + 0.06, DESK_MAT.rack);
+      });
+      addBox(group, length - 0.12, 0.03, 0.03, 0, shelf2H - 0.03, -depth / 2 + 0.06, DESK_MAT.rack, false, false);
+      addBox(group, length - 0.12, 0.03, 0.03, 0, shelf3H - 0.03, -depth / 2 + 0.06, DESK_MAT.rack, false, false);
 
-      const pcHigh = createSinglePC(i + 1, true);
-      pcHigh.position.set(px, shelfH + 0.018, isDoubleSided ? shelfDepth * 0.28 : shelfZ + 0.03);
-      group.add(pcHigh);
-    }
+      const tierSpecs = [
+        { y: deskH + 0.021,   z: 0.10 },
+        { y: shelf2H + 0.015, z: s2Z + 0.08 },
+        { y: shelf3H + 0.015, z: s3Z + 0.07 }
+      ];
+      tierSpecs.forEach((ts, tIdx) => {
+        for (let i = 0; i < colsPerRow; i++) {
+          if (!canPlace()) break;
+          const px = startX + i * step;
+          const pc = createSinglePC(i + tIdx, 'tier3');
+          pc.position.set(px, ts.y, ts.z);
+          group.add(pc);
+          placed++;
+        }
+      });
+    } else {
+      // 2层紧凑立体算力架（单面或双面）
+      const shelfDepth = isDoubleSided ? depth * 0.62 : 0.28;
+      const shelfZ = isDoubleSided ? 0 : -depth / 2 + 0.16;
+      addBox(group, length - 0.06, 0.032, shelfDepth, 0, shelf2H, shelfZ, DESK_MAT.top);
+      [-lx, 0, lx].forEach(px => {
+        addBox(group, 0.04, shelf2H - deskH, 0.04, px, (deskH + shelf2H) / 2, shelfZ, DESK_MAT.rack);
+      });
 
-    // 若为双面紧凑算力岛，背面（朝 -Z）同样排下层 + 上层
-    if (isDoubleSided) {
+      // A 面（朝 +Z）
       for (let i = 0; i < colsPerRow; i++) {
+        if (!canPlace()) break;
         const px = startX + i * step;
-        const pcLowB = createSinglePC(i + 2, true);
-        pcLowB.position.set(px, deskH + 0.024, -depth * 0.28);
-        pcLowB.rotation.y = Math.PI;
-        group.add(pcLowB);
+        const pcLow = createSinglePC(i, 'compact');
+        pcLow.position.set(px, deskH + 0.022, isDoubleSided ? depth * 0.28 : 0.10);
+        group.add(pcLow);
+        placed++;
 
-        const pcHighB = createSinglePC(i, true);
-        pcHighB.position.set(px, shelfH + 0.018, -shelfDepth * 0.28);
-        pcHighB.rotation.y = Math.PI;
-        group.add(pcHighB);
+        if (!canPlace()) break;
+        const pcHigh = createSinglePC(i + 1, 'compact');
+        pcHigh.position.set(px, shelf2H + 0.018, isDoubleSided ? shelfDepth * 0.28 : shelfZ + 0.03);
+        group.add(pcHigh);
+        placed++;
+      }
+
+      // B 面（双面中岛背面朝 -Z）
+      if (isDoubleSided) {
+        for (let i = 0; i < colsPerRow; i++) {
+          if (!canPlace()) break;
+          const px = startX + i * step;
+          const pcLowB = createSinglePC(i + 2, 'compact');
+          pcLowB.position.set(px, deskH + 0.022, -depth * 0.28);
+          pcLowB.rotation.y = Math.PI;
+          group.add(pcLowB);
+          placed++;
+
+          if (!canPlace()) break;
+          const pcHighB = createSinglePC(i, 'compact');
+          pcHighB.position.set(px, shelf2H + 0.018, -shelfDepth * 0.28);
+          pcHighB.rotation.y = Math.PI;
+          group.add(pcHighB);
+          placed++;
+        }
       }
     }
 
@@ -645,7 +723,7 @@
     return group;
   }
 
-  // 【核心新增】员工 3 人正式办公工位区（含 3 套电脑 + 3 把人体工学椅）
+  // 员工 3 人正式办公工位区（3 套电脑 + 3 把人体工学椅接入 CHAIR_MAT）
   function createStaffDeskBank(name) {
     const group = new THREE.Group();
     const w = 2.65, d = 0.72, h = 0.75;
@@ -653,18 +731,16 @@
     addBox(group, 0.055, h, d - 0.10, -w / 2 + 0.1, h / 2, 0, DESK_MAT.leg);
     addBox(group, 0.055, h, d - 0.10, w / 2 - 0.1, h / 2, 0, DESK_MAT.leg);
     addBox(group, 0.055, h, d - 0.10, 0, h / 2, 0, DESK_MAT.leg);
-    // 简约工位低矮隔断板（增强员工专注感）
+    // 简约工位低矮隔断板
     addBox(group, 0.025, 0.28, d - 0.12, -w / 6, h + 0.15, -0.02, DESK_MAT.rack, false, false);
     addBox(group, 0.025, 0.28, d - 0.12, w / 6, h + 0.15, -0.02, DESK_MAT.rack, false, false);
 
     [-0.86, 0, 0.86].forEach((px, idx) => {
-      const pc = createSinglePC(idx, false);
+      const pc = createSinglePC(idx, 'full');
       pc.position.set(px, h + 0.024, -0.14);
       group.add(pc);
-      // 键盘
       addBox(group, 0.36, 0.015, 0.12, px, h + 0.03, 0.16, FIXED_MAT.darkMetal, false, false);
-      // 员工人体工学椅（放在 +Z 侧，坐着面向 -Z 办公）
-      const ch = createOfficeChair(DESK_MAT.staffChair);
+      const ch = createOfficeChair(CHAIR_MAT.seat);
       ch.position.set(px, 0, d / 2 + 0.36);
       ch.rotation.y = Math.PI;
       group.add(ch);
@@ -674,11 +750,10 @@
     return group;
   }
 
-  // 【按实景锁定】厂长米白色电动升降桌
+  // 【桌面与立柱永久锁定米白】厂长米白色电动升降桌（老板主椅接入 CHAIR_MAT 8色可换）
   let standingDeskTopGroup = null;
   function createBossStandingDesk() {
     const group = new THREE.Group();
-    // 米白色底脚与下套管
     addBox(group, 0.08, 0.04, 0.72, -0.68, 0.02, 0, FIXED_MAT.bossDeskIvoryLeg);
     addBox(group, 0.08, 0.04, 0.72, 0.68, 0.02, 0, FIXED_MAT.bossDeskIvoryLeg);
     addBox(group, 0.08, 0.68, 0.08, -0.68, 0.36, 0, FIXED_MAT.bossDeskIvoryLeg);
@@ -692,8 +767,8 @@
     addBox(topG, 1.72, 0.05, 0.80, 0, 0, 0, FIXED_MAT.bossDeskIvoryTop);
 
     // 主控双屏 + 直播悬臂动圈麦
-    const pcL = createSinglePC(0, false); pcL.position.set(-0.33, 0.025, -0.17); pcL.rotation.y = 0.14; topG.add(pcL);
-    const pcR = createSinglePC(1, false); pcR.position.set(0.32, 0.025, -0.17); pcR.rotation.y = -0.14; topG.add(pcR);
+    const pcL = createSinglePC(0, 'full'); pcL.position.set(-0.33, 0.025, -0.17); pcL.rotation.y = 0.14; topG.add(pcL);
+    const pcR = createSinglePC(1, 'full'); pcR.position.set(0.32, 0.025, -0.17); pcR.rotation.y = -0.14; topG.add(pcR);
     addBox(topG, 0.28, 0.02, 0.22, -0.58, 0.035, 0.16, FIXED_MAT.darkMetal);
     addBox(topG, 0.03, 0.42, 0.03, 0.66, 0.22, 0.08, FIXED_MAT.darkMetal);
     addBox(topG, 0.34, 0.03, 0.03, 0.50, 0.42, 0.12, FIXED_MAT.darkMetal);
@@ -705,22 +780,21 @@
     group.add(topG);
     standingDeskTopGroup = topG;
 
-    // 老板高背主椅
-    const bossChair = createOfficeChair(FIXED_MAT.bossChair);
-    bossChair.position.set(0, 0, 0.66);
+    // 老板高背主椅（接入 CHAIR_MAT 配色系统）
+    const bossChair = createOfficeChair(CHAIR_MAT.seat);
+    bossChair.position.set(0, 0, 0.60);
     bossChair.rotation.y = Math.PI;
-    addBox(bossChair, 0.28, 0.15, 0.06, 0, 1.12, -0.20, FIXED_MAT.bossChair);
+    addBox(bossChair, 0.28, 0.15, 0.06, 0, 1.12, -0.20, CHAIR_MAT.seat);
     group.add(bossChair);
 
-    group.userData = { selectable: true, label: '米白电动升降桌 · 主控位', kind: 'desk' };
+    group.userData = { selectable: true, label: '米白电动升降桌 · 隐蔽主控位', kind: 'desk' };
     return group;
   }
 
-  // 【按实景锁定】深灰色外壳移动手写大显示屏（60寸 / 86寸可切，屏幕颜色独立可调）
+  // 【外壳永久锁定深灰】深灰色外壳移动手写大显示屏（60寸 / 86寸可切）
   let screenPanelGroup = null;
   function createMobileScreen() {
     const group = new THREE.Group();
-    // 深灰色重型带锁万向轮底座与立柱
     addBox(group, 1.20, 0.06, 0.72, 0, 0.10, 0, FIXED_MAT.screenDarkGrayShell);
     [[-0.52, -0.30], [0.52, -0.30], [-0.52, 0.30], [0.52, 0.30]].forEach(([wx, wz]) => {
       const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 12), FIXED_MAT.darkMetal);
@@ -729,11 +803,10 @@
       group.add(wheel);
     });
     addBox(group, 0.06, 1.48, 0.06, -0.32, 0.84, -0.05, FIXED_MAT.screenDarkGrayShell);
-    addBox(group, 0.06, 1.48, 0.06, 0.32, 1.48 / 2 + 0.10, -0.05, FIXED_MAT.screenDarkGrayShell);
+    addBox(group, 0.06, 1.48, 0.06, 0.32, 0.84, -0.05, FIXED_MAT.screenDarkGrayShell);
 
     const panelG = new THREE.Group();
     panelG.position.set(0, 1.48, 0.02);
-    // 深灰色金属外框外壳
     addBox(panelG, 1.44, 0.86, 0.06, 0, 0, 0, FIXED_MAT.screenDarkGrayShell);
     const wbMat = new THREE.MeshStandardMaterial({
       map: wbCanvas.tex,
@@ -753,18 +826,18 @@
     return group;
   }
 
-  // 【核心新增】沙龙模式观众席（仅沙龙模式展开：15把轻量化整齐沙龙椅）
+  // 沙龙观众席（方案三扩容为 4排×5列 = 20座，座背接入 CHAIR_MAT 配色系统）
   function createSalonSeating(cfg) {
     const g = new THREE.Group();
-    const rows = cfg.rows || 3;
+    const rows = cfg.rows || 4;
     const cols = cfg.cols || 5;
-    const gapX = cfg.gapX || 0.76;
-    const gapZ = cfg.gapZ || 0.88;
+    const gapX = cfg.gapX || 0.78;
+    const gapZ = cfg.gapZ || 0.78;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const chair = new THREE.Group();
-        addBox(chair, 0.44, 0.05, 0.44, 0, 0.44, 0, FIXED_MAT.salonChairSeat);
-        addBox(chair, 0.44, 0.40, 0.045, 0, 0.66, -0.20, FIXED_MAT.salonChairSeat);
+        addBox(chair, 0.44, 0.05, 0.44, 0, 0.44, 0, CHAIR_MAT.seat);
+        addBox(chair, 0.44, 0.40, 0.045, 0, 0.66, -0.20, CHAIR_MAT.seat);
         [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]].forEach(([lx, lz]) => {
           addBox(chair, 0.03, 0.44, 0.03, lx, 0.22, lz, FIXED_MAT.salonChairLeg, false, false);
         });
@@ -829,97 +902,112 @@
     return g;
   }
 
-  // ==================== 9. 三套空间方案布局（全部：20台无椅紧凑算力 + 3员工位 + 沙龙15座） ====================
+  // ==================== 8. 三套空间方案布局（统一 15 台算力口径；方案三为终极定制默认方案） ====================
   const PLAN_CONFIGS = {
     1: {
-      name: '方案一 · 立体算力墙 + 开放沙龙厅',
+      name: '方案一 · 北墙立体算力墙 + 开放沙龙厅',
       racks: [
-        { id: 'r1', name: '北墙双层算力架·西 (10台·无椅)', w: 2.72, d: 0.62, cols: 5, dbl: false, x: 0.25, z: -3.10, rot: 0 },
-        { id: 'r2', name: '北墙双层算力架·东 (10台·无椅)', w: 2.72, d: 0.62, cols: 5, dbl: false, x: 3.12, z: -3.10, rot: 0 }
+        { id: 'r1', name: '北墙双层算力架·西 (8台·无椅)', w: 2.35, d: 0.62, cols: 4, dbl: false, tiers: 2, maxCount: 8, x: 0.35, z: -3.10, rot: 0 },
+        { id: 'r2', name: '北墙双层算力架·东 (7台·无椅)', w: 2.35, d: 0.62, cols: 4, dbl: false, tiers: 2, maxCount: 7, x: 2.95, z: -3.10, rot: 0 }
       ],
-      staff: { id: 'staff', name: '员工办公区 · 3工位', x: 0.35, z: 3.05, rot: 180 }, // 贴南墙西段，背对中厅完全不挡沙龙
-      desk: { x: -0.45, z: -0.85, rot: -115 }, // 米白升降桌居西偏北，斜朝东北20台立体算力墙
+      staff: { id: 'staff', name: '员工办公区 · 3工位', x: 0.35, z: 3.05, rot: 180 },
+      desk: { x: -0.45, z: -0.85, rot: -115 },
       screenPos: {
         default: { x: 4.72, z: -0.95, rot: -65 },
         live:    { x: 4.55, z: -1.10, rot: -58 },
-        salon:   { x: 4.85, z: 0.65, rot: -90 },
-        keynote: { x: 4.85, z: 0.65, rot: -90 }
+        salon:   { x: 4.85, z: 0.65,  rot: -90 },
+        keynote: { x: 4.85, z: 0.65,  rot: -90 }
       },
-      salon: { x: 1.75, z: 0.55, rot: 90, rows: 3, cols: 5, gapX: 0.72, gapZ: 0.92 }, // 15座正对东端主讲台与大屏
+      salon: { x: 1.75, z: 0.55, rot: 90, rows: 3, cols: 5, gapX: 0.72, gapZ: 0.92 },
       carpet: { x: 2.15, z: 0.55, w: 5.8, d: 3.4 },
       softboxes: [
         { x: 3.65, z: -0.95, rot: 0.8 },
-        { x: 3.65, z: 2.05, rot: 2.3 }
+        { x: 3.65, z: 2.05,  rot: 2.3 }
       ],
+      spotMatrixPos: [2.2, 4.9, -2.0],
+      spotMatrixTgt: [2.2, 0.9, -2.8],
+      spotStagePos: [2.6, 4.8, 0.65],
+      spotStageTgt: [4.6, 1.2, 0.65],
       cams: {
-        camA: { label: '机位A · 二楼俯拍直播全景', color: 0x38bdf8, pos: [-1.62, 3.48, 1.35], look: [1.65, 1.25, -1.55], vf: 'portrait', fov: 64, hint: '9:16 竖屏：前景米白升降桌 + 20台双层发光算力墙 + 右侧深灰大屏' },
-        camB: { label: '机位B · 沙龙15人全景机位', color: 0x22c55e, pos: [-0.95, 2.05, 2.10], look: [3.25, 1.15, 0.55], vf: 'landscape', fov: 54, hint: '16:9 沙龙全景：完整收下15位听众互动 + 东端主讲人与手写大屏' },
-        camC: { label: '机位C · 线上年度演讲主摄', color: 0xf97316, pos: [-1.05, 1.54, 0.65], look: [4.85, 1.42, 0.65], vf: 'landscape', fov: 38, hint: '6m超长纵深演讲：东窗拉全遮光帘，米白升降桌升起作演讲台' },
-        camD: { label: '机位D · 短视频手写屏机位', color: 0xa855f7, pos: [2.45, 1.46, 0.65], look: [4.85, 1.42, 0.65], vf: 'portrait', fov: 44, hint: '竖屏干货短视频：特写深灰外壳手写大屏板书' }
+        camA: { label: '机位A · 二楼俯拍直播全景', color: 0x38bdf8, pos: [-1.62, 3.48, 1.35], look: [1.65, 1.25, -1.55], vf: 'portrait',  fov: 64, hint: '9:16 竖屏：前景米白升降桌 + 北墙15台双层发光算力墙 + 右侧深灰大屏' },
+        camB: { label: '机位B · 沙龙15人全景机位', color: 0x22c55e, pos: [-0.95, 2.05, 2.10], look: [3.25, 1.15, 0.55],  vf: 'landscape', fov: 54, hint: '16:9 沙龙全景：完整收下听众互动 + 东端主讲人与手写大屏' },
+        camC: { label: '机位C · 线上年度演讲主摄', color: 0xf97316, pos: [-1.05, 1.54, 0.65], look: [4.85, 1.42, 0.65],  vf: 'landscape', fov: 38, hint: '6m超长纵深演讲：东窗拉全遮光帘，米白升降桌升起作演讲台' },
+        camD: { label: '机位D · 短视频手写屏机位', color: 0xa855f7, pos: [2.45, 1.46, 0.65],  look: [4.85, 1.42, 0.65],  vf: 'portrait',  fov: 44, hint: '竖屏干货短视频：特写深灰外壳手写大屏板书' }
       }
     },
     2: {
       name: '方案二 · 地插算力岛 + 北墙员工区',
       racks: [
-        { id: 'r1', name: '双面双层算力中岛 (20台·接原地插·无椅)', w: 3.30, d: 0.94, cols: 5, dbl: true, x: 1.95, z: -1.15, rot: 0 }
+        { id: 'r1', name: '双面双层算力中岛 (15台·接原地插·无椅)', w: 2.75, d: 0.94, cols: 4, dbl: true, tiers: 2, maxCount: 15, x: 1.95, z: -1.15, rot: 0 }
       ],
-      staff: { id: 'staff', name: '员工办公区 · 3工位', x: 1.95, z: -3.05, rot: 0 }, // 贴北墙，与南半区沙龙/拍摄彻底隔离
-      desk: { x: -0.58, z: -0.55, rot: -105 }, // 米白升降桌紧邻算力岛西侧
+      staff: { id: 'staff', name: '员工办公区 · 3工位', x: 1.95, z: -3.05, rot: 0 },
+      desk: { x: -0.58, z: -0.55, rot: -105 },
       screenPos: {
         default: { x: 4.78, z: -0.85, rot: -70 },
         live:    { x: 4.65, z: -1.05, rot: -65 },
-        salon:   { x: 4.88, z: 1.55, rot: -90 },
-        keynote: { x: 4.88, z: 1.55, rot: -90 }
+        salon:   { x: 4.88, z: 1.55,  rot: -90 },
+        keynote: { x: 4.88, z: 1.55,  rot: -90 }
       },
-      salon: { x: 1.65, z: 1.55, rot: 90, rows: 3, cols: 4, gapX: 0.72, gapZ: 0.92 }, // 南半区12座正对东端大屏
+      salon: { x: 1.65, z: 1.55, rot: 90, rows: 3, cols: 4, gapX: 0.72, gapZ: 0.92 },
       carpet: { x: 2.05, z: 1.55, w: 6.2, d: 2.9 },
       softboxes: [
         { x: 3.65, z: 0.45, rot: 0.9 },
         { x: 3.65, z: 2.65, rot: 2.2 }
       ],
+      spotMatrixPos: [1.95, 4.9, -0.6],
+      spotMatrixTgt: [1.95, 0.9, -1.15],
+      spotStagePos: [2.6, 4.8, 1.55],
+      spotStageTgt: [4.7, 1.2, 1.55],
       cams: {
-        camA: { label: '机位A · 二楼俯拍算力中岛', color: 0x38bdf8, pos: [-1.60, 3.48, 1.15], look: [1.95, 1.32, -1.15], vf: 'portrait', fov: 60, hint: '9:16 竖屏：前景米白升降桌 + 中央20台双面发光算力岛直压3地插' },
-        camB: { label: '机位B · 南区沙龙全景机位', color: 0x22c55e, pos: [-1.10, 1.95, 2.75], look: [3.45, 1.15, 1.55], vf: 'landscape', fov: 52, hint: '南区专属沙龙：北侧员工办公与南区沙龙互不干扰' },
-        camC: { label: '机位C · 线上年度演讲主摄', color: 0xf97316, pos: [-1.05, 1.54, 1.55], look: [4.88, 1.42, 1.55], vf: 'landscape', fov: 38, hint: '6m纵深演讲舞台：背靠东窗全遮光帘，左侧带出算力岛发光虚化' },
-        camD: { label: '机位D · 短视频手写屏机位', color: 0xa855f7, pos: [2.45, 1.46, 1.55], look: [4.88, 1.42, 1.55], vf: 'portrait', fov: 44, hint: '竖屏手写干货：固定对准深灰外壳手写大屏' }
+        camA: { label: '机位A · 二楼俯拍算力中岛', color: 0x38bdf8, pos: [-1.60, 3.48, 1.15], look: [1.95, 1.32, -1.15], vf: 'portrait',  fov: 60, hint: '9:16 竖屏：前景米白升降桌 + 中央15台双面发光算力岛直压3地插' },
+        camB: { label: '机位B · 南区沙龙全景机位', color: 0x22c55e, pos: [-1.10, 1.95, 2.75], look: [3.45, 1.15, 1.55],  vf: 'landscape', fov: 52, hint: '南区专属沙龙：北侧员工办公与南区沙龙互不干扰' },
+        camC: { label: '机位C · 线上年度演讲主摄', color: 0xf97316, pos: [-1.05, 1.54, 1.55], look: [4.88, 1.42, 1.55],  vf: 'landscape', fov: 38, hint: '6m纵深演讲舞台：背靠东窗全遮光帘，左侧带出算力岛发光虚化' },
+        camD: { label: '机位D · 短视频手写屏机位', color: 0xa855f7, pos: [2.45, 1.46, 1.55],  look: [4.88, 1.42, 1.55],  vf: 'portrait',  fov: 44, hint: '竖屏手写干货：固定对准深灰外壳手写大屏' }
       }
     },
     3: {
-      name: '方案三 · L型算力角 + 南墙沙龙影棚',
+      name: '方案三 · 东侧15台三层屏墙 + 隐蔽角工位 + 20座沙龙厅',
       racks: [
-        { id: 'r1', name: '北东双层算力架 (10台·无椅)', w: 2.68, d: 0.62, cols: 5, dbl: false, x: 3.15, z: -3.10, rot: 0 },
-        { id: 'r2', name: '东侧转角算力架 (10台·无椅)', w: 2.68, d: 0.62, cols: 5, dbl: false, x: 5.10, z: -0.65, rot: -90 }
+        { id: 'r1', name: '东侧三层算力屏墙 (15台·3×5·无椅)', w: 2.75, d: 0.62, cols: 5, dbl: false, tiers: 3, maxCount: 15, x: 5.10, z: 0.05, rot: -90 }
       ],
-      staff: { id: 'staff', name: '员工办公区 · 3工位', x: 0.05, z: -3.05, rot: 0 }, // 靠近入口门厅，员工进门即落座
-      desk: { x: 2.15, z: -1.25, rot: -135 }, // 米白升降桌置身L型20台算力角怀抱中央
+      staff: { id: 'staff', name: '员工办公区 · 3工位', x: -0.15, z: -3.05, rot: 0 },
+      // 紧靠北墙东段隐蔽角：厂长坐北朝南偏东(-165°)，背墙不露工位，抬头即见东北手写大屏与右侧15台三层屏墙
+      desk: { x: 3.05, z: -2.55, rot: -165 },
       screenPos: {
-        default: { x: 1.95, z: 3.05, rot: 180 }, // 常驻南墙纯白墙正中免搬动
-        live:    { x: 1.95, z: 3.05, rot: 180 },
-        salon:   { x: 1.95, z: 3.05, rot: 180 },
-        keynote: { x: 1.95, z: 3.05, rot: 180 }
+        default: { x: 4.45, z: -2.05, rot: -48 }, // 东北角核心位斜朝西南
+        live:    { x: 4.45, z: -2.05, rot: -48 }, // 直播满屏模式：东北大屏 + 15台屏墙 + 双主控屏
+        salon:   { x: 1.95, z: 3.05,  rot: 180 }, // 沙龙模式自动滑移至南墙纯白墙正中不逆光
+        keynote: { x: 1.95, z: 3.05,  rot: 180 }  // 年度演讲模式位于南墙正中，东窗100%闭帘
       },
-      salon: { x: 1.95, z: 0.65, rot: 0, rows: 3, cols: 5, gapX: 0.78, gapZ: 0.85 }, // 15座正对南墙白墙大屏
-      carpet: { x: 2.05, z: 1.65, w: 5.6, d: 3.2 },
+      salon: { x: 1.65, z: 0.35, rot: 0, rows: 4, cols: 5, gapX: 0.78, gapZ: 0.78 }, // 20座正对南墙大屏，东西南北过道均 > 1.0m
+      carpet: { x: 1.75, z: 0.55, w: 4.8, d: 3.9 },
       softboxes: [
-        { x: 0.45, z: 1.85, rot: 0.45 },
-        { x: 3.45, z: 1.85, rot: -0.45 }
+        { x: 0.25, z: 2.25, rot: 0.55 },
+        { x: 3.65, z: 2.25, rot: -0.55 }
       ],
+      spotMatrixPos: [3.1, 4.9, -0.2],
+      spotMatrixTgt: [5.0, 1.15, 0.05],
+      spotStagePos: [1.95, 4.8, 1.2],
+      spotStageTgt: [1.95, 1.2, 2.9],
       cams: {
-        camA: { label: '机位A · 斜俯拍L型算力角', color: 0x38bdf8, pos: [-1.58, 3.48, 1.35], look: [3.25, 1.32, -1.65], vf: 'portrait', fov: 62, hint: '9:16 竖屏：L型20台无椅算力角半包围米白升降桌，环绕感最强' },
-        camB: { label: '机位B · 南墙沙龙全景机位', color: 0x22c55e, pos: [-0.95, 2.05, -0.45], look: [1.95, 1.15, 2.55], vf: 'landscape', fov: 56, hint: '南墙白墙沙龙全景：15人面朝常驻手写大屏，完全不逆光' },
-        camC: { label: '机位C · 常驻演讲与短视频主摄', color: 0xf97316, pos: [1.95, 1.50, -0.45], look: [1.95, 1.42, 3.05], vf: 'landscape', fov: 44, hint: '10秒开机免拆灯：对准南墙纯白墙与深灰大屏直接开讲' },
-        camD: { label: '机位D · 竖屏短视频近景', color: 0xa855f7, pos: [1.95, 1.46, 0.55], look: [1.95, 1.42, 3.05], vf: 'portrait', fov: 44, hint: '纯白墙背景极佳反光：拍黑白手写干货短视频最快' }
+        camA: { label: '机位A · 满屏直播俯拍',     color: 0x38bdf8, pos: [-1.55, 3.45, 0.85], look: [3.65, 1.32, -1.35], vf: 'portrait',  fov: 60, hint: '9:16 满屏直播：东北角米白升降桌 + 东北手写大屏 + 东侧15台三层发光算力墙' },
+        camB: { label: '机位B · 20座沙龙全景',     color: 0x22c55e, pos: [-1.15, 2.25, -1.25], look: [1.95, 1.15, 2.35], vf: 'landscape', fov: 58, hint: '16:9 沙龙全景：完整收入20座观众席 + 南墙纯白墙手写大屏与主讲舞台' },
+        camC: { label: '机位C · 年度演讲主摄',     color: 0xf97316, pos: [1.95, 1.50, -0.55], look: [1.95, 1.42, 3.05],  vf: 'landscape', fov: 44, hint: '纵深直拍南墙纯白墙 + 深灰大屏，10秒开机免拆灯，拉帘即讲' },
+        camD: { label: '机位D · 东北屏幕近景直播', color: 0xa855f7, pos: [1.45, 1.48, -0.45], look: [4.25, 1.32, -1.65], vf: 'portrait',  fov: 56, hint: '一楼近景竖屏：米白升降桌前对着东北手写大屏与15台三层屏墙震撼直播' }
       }
     }
   };
 
-  // ==================== 10. 动态状态与场景装配 ====================
+  // ==================== 9. 动态状态与场景装配 ====================
   const dynamicGroup = new THREE.Group();
   scene.add(dynamicGroup);
 
   const state = {
-    plan: 1,
+    plan: 3,
+    preset: 'geek_bw',
     deskColor: 'charcoal',
+    chairColor: 'charcoal',
+    carpetColor: 'slate',
     screenColor: 'cyan',
     mode: 'office',
     view: 'orbit',
@@ -938,11 +1026,12 @@
   let deskObj = null;
   let screenObj = null;
   let salonObj = null;
+  let carpetMesh = null;
   let selectedObj = null;
   let selBoxHelper = null;
   let labelEntries = [];
 
-  function storageKey(planId) { return 'sz_office_3d_v2_p' + planId; }
+  function storageKey(planId) { return 'sz_office_3d_v3_p' + planId; }
   function loadOverrides(planId) {
     try { return JSON.parse(localStorage.getItem(storageKey(planId)) || '{}'); } catch { return {}; }
   }
@@ -961,49 +1050,67 @@
   }
 
   function clearLabels() {
-    document.getElementById('labels-layer').innerHTML = '';
+    const layer = document.getElementById('labels-layer');
+    if (layer) layer.innerHTML = '';
     labelEntries = [];
   }
 
   function add3DLabel(obj, text, yOffset, cls = '') {
+    const layer = document.getElementById('labels-layer');
+    if (!layer) return;
     const el = document.createElement('div');
     el.className = 'tag3d ' + cls;
     el.textContent = text;
-    document.getElementById('labels-layer').appendChild(el);
+    layer.appendChild(el);
     labelEntries.push({ obj, el, yOffset });
   }
 
   function buildPlan(planId) {
     while (dynamicGroup.children.length) dynamicGroup.remove(dynamicGroup.children[0]);
     selectables = [];
+    screenMeshes = [];
     camRigs = {};
     deskObj = null;
     screenObj = null;
     salonObj = null;
+    carpetMesh = null;
     clearSelection();
     clearLabels();
 
-    const cfg = PLAN_CONFIGS[planId];
+    const cfg = PLAN_CONFIGS[planId] || PLAN_CONFIGS[3];
     const overrides = loadOverrides(planId);
 
-    // 1. 地毯
-    if (cfg.carpet) {
-      addBox(dynamicGroup, cfg.carpet.w, 0.014, cfg.carpet.d, cfg.carpet.x, 0.007, cfg.carpet.z, DESK_MAT.carpet, false, true);
+    // 灯光随方案微调指向
+    if (cfg.spotMatrixPos && cfg.spotMatrixTgt) {
+      spotMatrix.position.set(...cfg.spotMatrixPos);
+      spotMatrix.target.position.set(...cfg.spotMatrixTgt);
+    }
+    if (cfg.spotStagePos && cfg.spotStageTgt) {
+      spotStage.position.set(...cfg.spotStagePos);
+      spotStage.target.position.set(...cfg.spotStageTgt);
     }
 
-    // 2. 紧凑无椅 20 台算力池
+    // 1. 地毯（接入 CARPET_MAT，none 时隐藏露出原房浅灰地砖）
+    if (cfg.carpet) {
+      carpetMesh = addBox(dynamicGroup, cfg.carpet.w, 0.014, cfg.carpet.d, cfg.carpet.x, 0.007, cfg.carpet.z, CARPET_MAT, false, true);
+      carpetMesh.visible = state.carpetColor !== 'none';
+    }
+
+    // 2. 紧凑无椅算力墙 / 算力岛（方案三为单组 3×5 = 15 台三层发光屏墙）
     cfg.racks.forEach(r => {
-      const rack = createCompactComputeRack(r.name, r.w, r.d, r.cols, r.dbl);
+      const rack = r.tiers === 3
+        ? createThreeTierComputeWall(r.name, r.w, r.d, r.cols)
+        : createCompactComputeRack(r.name, r.w, r.d, r.cols, r.dbl, r.tiers || 2, r.maxCount);
       const ov = overrides[r.id];
       rack.position.set(ov ? ov.x : r.x, 0, ov ? ov.z : r.z);
       rack.rotation.y = ((ov ? ov.rot : r.rot) * Math.PI) / 180;
       rack.userData.uid = r.id;
       dynamicGroup.add(rack);
       selectables.push(rack);
-      add3DLabel(rack, r.name, 1.72);
+      add3DLabel(rack, r.name, r.tiers === 3 ? 1.92 : 1.72);
     });
 
-    // 3. 员工 3 工位区（带 3 把工学椅）
+    // 3. 员工 3 工位区（带 3 把人体工学椅）
     const staff = createStaffDeskBank(cfg.staff.name);
     const ovSt = overrides[cfg.staff.id];
     staff.position.set(ovSt ? ovSt.x : cfg.staff.x, 0, ovSt ? ovSt.z : cfg.staff.z);
@@ -1013,7 +1120,7 @@
     selectables.push(staff);
     add3DLabel(staff, cfg.staff.name, 1.38, 'staff');
 
-    // 4. 厂长米白色电动升降桌
+    // 4. 厂长米白色电动升降桌（方案三位于北东隐蔽角落）
     deskObj = createBossStandingDesk();
     const ovD = overrides['desk'];
     deskObj.position.set(ovD ? ovD.x : cfg.desk.x, 0, ovD ? ovD.z : cfg.desk.z);
@@ -1021,7 +1128,7 @@
     deskObj.userData.uid = 'desk';
     dynamicGroup.add(deskObj);
     selectables.push(deskObj);
-    add3DLabel(deskObj, '米白升降桌 · 主控位', 1.56);
+    add3DLabel(deskObj, planId === 3 ? '米白升降桌 · 隐蔽角工位' : '米白升降桌 · 主控位', 1.56);
 
     // 5. 深灰外壳手写大屏
     screenObj = createMobileScreen();
@@ -1035,7 +1142,7 @@
     selectables.push(screenObj);
     add3DLabel(screenObj, `深灰外壳 ${state.screenInch}寸手写屏`, 2.25);
 
-    // 6. 沙龙观众席（仅沙龙模式可见，可点选微调位置）
+    // 6. 沙龙观众席（方案三 20 座，仅沙龙模式或切到机位B可见）
     salonObj = createSalonSeating(cfg.salon);
     const ovSal = overrides['salon'];
     if (ovSal) {
@@ -1073,35 +1180,97 @@
     const anchorPlug = new THREE.Object3D(); anchorPlug.position.set(1.95, 0.05, -1.15); dynamicGroup.add(anchorPlug);
     add3DLabel(anchorPlug, '原3处金色地插', 0.2);
 
-    applyDeskColor(state.deskColor);
-    applyScreenColor(state.screenColor);
+    applyDeskColor(state.deskColor, false);
+    applyChairColor(state.chairColor, false);
+    applyCarpetColor(state.carpetColor, false);
+    applyScreenColor(state.screenColor, false);
+    syncPresetUI();
     applyDeskHeight(state.deskH);
     applyScreenInch(state.screenInch);
     applyMode(state.mode, false);
     applyCutaway(state.cutaway);
   }
 
-  // ==================== 11. 办公桌配色、屏幕配色、模式联动 ====================
-  function applyDeskColor(colorKey) {
+  // ==================== 10. 多维度配色、整屋搭配与模式联动 ====================
+  function clearPresetActive() {
+    state.preset = null;
+    syncPresetUI();
+  }
+
+  function syncPresetUI() {
+    document.querySelectorAll('[data-preset]').forEach(el => {
+      el.classList.toggle('active', Boolean(state.preset && el.dataset.preset === state.preset));
+    });
+  }
+
+  function applyDeskColor(colorKey, clearPreset = true) {
+    if (!DESK_COLORS[colorKey]) return;
     state.deskColor = colorKey;
     const c = DESK_COLORS[colorKey];
     DESK_MAT.top.color.setHex(c.top);
     DESK_MAT.leg.color.setHex(c.leg);
     DESK_MAT.rack.color.setHex(c.rack);
-    DESK_MAT.staffChair.color.setHex(c.staffChair);
-    DESK_MAT.carpet.color.setHex(c.carpet);
     document.querySelectorAll('[data-deskcolor]').forEach(el => {
       el.classList.toggle('active', el.dataset.deskcolor === colorKey);
     });
+    if (clearPreset) clearPresetActive();
   }
 
-  function applyScreenColor(scrKey) {
+  function applyChairColor(colorKey, clearPreset = true) {
+    if (!CHAIR_COLORS[colorKey]) return;
+    state.chairColor = colorKey;
+    CHAIR_MAT.seat.color.setHex(CHAIR_COLORS[colorKey].hex);
+    document.querySelectorAll('[data-chaircolor]').forEach(el => {
+      el.classList.toggle('active', el.dataset.chaircolor === colorKey);
+    });
+    if (clearPreset) clearPresetActive();
+  }
+
+  function applyCarpetColor(colorKey, clearPreset = true) {
+    if (!CARPET_COLORS[colorKey]) return;
+    state.carpetColor = colorKey;
+    const c = CARPET_COLORS[colorKey];
+    if (c.hex === null) {
+      if (carpetMesh) carpetMesh.visible = false;
+    } else {
+      CARPET_MAT.color.setHex(c.hex);
+      if (carpetMesh) carpetMesh.visible = true;
+    }
+    document.querySelectorAll('[data-carpetcolor]').forEach(el => {
+      el.classList.toggle('active', el.dataset.carpetcolor === colorKey);
+    });
+    if (clearPreset) clearPresetActive();
+  }
+
+  function applyScreenColor(scrKey, clearPreset = true) {
+    if (!SCREEN_THEMES[scrKey]) return;
     state.screenColor = scrKey;
     redrawAllScreens(scrKey);
     spotMatrix.color.setHex(SCREEN_THEMES[scrKey].glowHex);
     document.querySelectorAll('[data-scrcolor]').forEach(el => {
       el.classList.toggle('active', el.dataset.scrcolor === scrKey);
     });
+    if (clearPreset) clearPresetActive();
+  }
+
+  function applyPreset(presetKey) {
+    const p = PRESETS[presetKey];
+    if (!p) return;
+    state.preset = presetKey;
+    applyDeskColor(p.desk, false);
+    applyChairColor(p.chair, false);
+    applyCarpetColor(p.carpet, false);
+    applyScreenColor(p.scr, false);
+    syncPresetUI();
+  }
+
+  function moveScreenToPosKey(posKey) {
+    const ov = loadOverrides(state.plan);
+    if (!screenObj || ov['screen']) return;
+    const cfg = PLAN_CONFIGS[state.plan];
+    const dst = cfg.screenPos[posKey] || cfg.screenPos.default;
+    screenObj.position.set(dst.x, 0, dst.z);
+    screenObj.rotation.y = (dst.rot * Math.PI) / 180;
   }
 
   function updateLighting() {
@@ -1118,8 +1287,10 @@
 
   function applyCurtain(pct) {
     state.curtain = pct;
-    document.getElementById('rng-curtain').value = pct;
-    document.getElementById('val-curtain').textContent = pct === 0 ? '全开 0%' : pct === 100 ? '全遮光 100%' : `遮光 ${pct}%`;
+    const rng = document.getElementById('rng-curtain');
+    const val = document.getElementById('val-curtain');
+    if (rng) rng.value = pct;
+    if (val) val.textContent = pct === 0 ? '全开 0%' : pct === 100 ? '全遮光 100%' : `遮光 ${pct}%`;
     if (curtainMesh) {
       const s = Math.max(0.02, pct / 100);
       curtainMesh.scale.y = s;
@@ -1131,16 +1302,20 @@
 
   function applyDeskHeight(h) {
     state.deskH = h;
-    document.getElementById('rng-desk-h').value = h;
+    const rng = document.getElementById('rng-desk-h');
+    const val = document.getElementById('val-desk-h');
+    if (rng) rng.value = h;
     const tag = h >= 1.0 ? '站姿演讲' : h >= 0.86 ? '微升沙龙' : '坐姿办公';
-    document.getElementById('val-desk-h').textContent = `${h.toFixed(2)} m ${tag}`;
+    if (val) val.textContent = `${h.toFixed(2)} m ${tag}`;
     if (standingDeskTopGroup) standingDeskTopGroup.position.y = h;
   }
 
   function applyScreenInch(inch) {
     state.screenInch = inch;
-    document.getElementById('btn-scr-60').classList.toggle('active', inch === 60);
-    document.getElementById('btn-scr-86').classList.toggle('active', inch === 86);
+    const b60 = document.getElementById('btn-scr-60');
+    const b86 = document.getElementById('btn-scr-86');
+    if (b60) b60.classList.toggle('active', inch === 60);
+    if (b86) b86.classList.toggle('active', inch === 86);
     if (screenPanelGroup) {
       const sc = inch === 86 ? 1.42 : 1.0;
       screenPanelGroup.scale.set(sc, sc, 1);
@@ -1157,6 +1332,7 @@
   }
 
   function applyMode(modeKey, autoJumpView = true) {
+    if (!MODES[modeKey]) return;
     state.mode = modeKey;
     const m = MODES[modeKey];
     applyCurtain(m.curtain);
@@ -1165,14 +1341,8 @@
     // 控制沙龙观众席展开/收纳
     if (salonObj) salonObj.visible = m.showSalon;
 
-    // 若未手动覆盖手写大屏位置，按模式自动移至最佳落位
-    const ov = loadOverrides(state.plan);
-    if (screenObj && !ov['screen']) {
-      const cfg = PLAN_CONFIGS[state.plan];
-      const dst = cfg.screenPos[m.screenPosKey] || cfg.screenPos.default;
-      screenObj.position.set(dst.x, 0, dst.z);
-      screenObj.rotation.y = (dst.rot * Math.PI) / 180;
-    }
+    // 未手动覆盖手写大屏位置时，按模式自动移至最佳落位
+    moveScreenToPosKey(m.screenPosKey);
 
     document.querySelectorAll('[data-mode]').forEach(el => {
       el.classList.toggle('active', el.dataset.mode === modeKey);
@@ -1187,7 +1357,7 @@
     updateLighting();
   }
 
-  // ==================== 12. 镜头平滑飞行与机位预览 ====================
+  // ==================== 11. 镜头平滑飞行与机位预览 ====================
   let camAnim = null;
 
   function flyTo(posArr, targetArr, fov = 44) {
@@ -1204,18 +1374,24 @@
 
   function updateViewfinder() {
     const vf = document.getElementById('viewfinder');
+    if (!vf) return;
     const isCam = state.view.startsWith('cam');
     if (!isCam || !state.showVf) {
       vf.classList.remove('active');
       return;
     }
     const cfg = PLAN_CONFIGS[state.plan].cams[state.view];
+    if (!cfg) return;
     const frame = document.getElementById('vf-frame');
-    frame.className = 'vf-frame ' + cfg.vf;
-    document.getElementById('vf-badge').textContent = cfg.vf === 'portrait' ? '9:16 竖屏实时取景预览' : '16:9 横屏实时取景预览';
-    document.getElementById('vf-lens').textContent = cfg.label;
-    document.getElementById('vf-hint').textContent = cfg.hint;
-    document.getElementById('vf-live-hud').style.display = (state.view === 'camA' && state.mode === 'live') ? 'block' : 'none';
+    if (frame) frame.className = 'vf-frame ' + cfg.vf;
+    const badge = document.getElementById('vf-badge');
+    if (badge) badge.textContent = cfg.vf === 'portrait' ? '9:16 竖屏实时取景预览' : '16:9 横屏实时取景预览';
+    const lens = document.getElementById('vf-lens');
+    if (lens) lens.textContent = cfg.label;
+    const hint = document.getElementById('vf-hint');
+    if (hint) hint.textContent = cfg.hint;
+    const hud = document.getElementById('vf-live-hud');
+    if (hud) hud.style.display = ((state.view === 'camA' || state.view === 'camD') && state.mode === 'live') ? 'block' : 'none';
     vf.classList.add('active');
   }
 
@@ -1229,11 +1405,16 @@
     });
 
     if (viewKey === 'orbit') {
+      if (salonObj) salonObj.visible = MODES[state.mode].showSalon;
+      moveScreenToPosKey(MODES[state.mode].screenPosKey);
       flyTo([1.8, 9.2, 11.2], [1.6, 0.8, -0.1], 44);
     } else if (viewKey === 'top') {
+      if (salonObj) salonObj.visible = MODES[state.mode].showSalon;
+      moveScreenToPosKey(MODES[state.mode].screenPosKey);
       flyTo([1.4, 15.8, 0.01], [1.4, 0.0, 0.0], 44);
     } else if (inCamView) {
       const cfg = PLAN_CONFIGS[state.plan].cams[viewKey];
+      if (!cfg) return;
       const rig = camRigs[viewKey];
       const p = rig ? [rig.position.x, rig.position.y, rig.position.z] : cfg.pos;
       let tgt = cfg.look;
@@ -1244,16 +1425,26 @@
         const tv = rig.position.clone().add(dir.multiplyScalar(4.0));
         tgt = [tv.x, tv.y, tv.z];
       }
-      // 点机位B（沙龙全景）自动展开沙龙椅方便直看
-      if (viewKey === 'camB' && salonObj) salonObj.visible = true;
+      // 机位联动最佳大屏与沙龙席状态（若未被用户手动拖改）
+      if (viewKey === 'camB') {
+        if (salonObj) salonObj.visible = true;
+        moveScreenToPosKey('salon');
+      } else if (viewKey === 'camC') {
+        if (salonObj) salonObj.visible = false;
+        moveScreenToPosKey('keynote');
+      } else if (viewKey === 'camA' || viewKey === 'camD') {
+        if (salonObj) salonObj.visible = MODES[state.mode].showSalon;
+        moveScreenToPosKey('live');
+      }
       flyTo(p, tgt, cfg.fov);
-      if (window.innerWidth < 1100) document.getElementById('drawer').classList.add('collapsed');
+      const drawerEl = document.getElementById('drawer');
+      if (drawerEl && window.innerWidth < 1100) drawerEl.classList.add('collapsed');
     }
     applyCutaway(state.cutaway);
     updateViewfinder();
   }
 
-  // ==================== 13. 射线点选与 iPad 触控微调 ====================
+  // ==================== 12. 射线点选与 iPad 触控微调 ====================
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -1266,7 +1457,8 @@
     selectedObj = obj;
     selBoxHelper = new THREE.BoxHelper(obj, 0x38bdf8);
     scene.add(selBoxHelper);
-    document.getElementById('inspector').classList.add('show');
+    const insp = document.getElementById('inspector');
+    if (insp) insp.classList.add('show');
     refreshInspector();
   }
 
@@ -1274,19 +1466,25 @@
     selectedObj = null;
     state.dragMode = false;
     controls.enabled = true;
-    document.getElementById('btn-drag-mode').classList.remove('active');
-    document.getElementById('btn-drag-mode').textContent = '✋ 开启单指直接拖移';
+    const dragBtn = document.getElementById('btn-drag-mode');
+    if (dragBtn) {
+      dragBtn.classList.remove('active');
+      dragBtn.textContent = '✋ 开启单指直接拖移';
+    }
     if (selBoxHelper) { scene.remove(selBoxHelper); selBoxHelper = null; }
-    document.getElementById('inspector').classList.remove('show');
+    const insp = document.getElementById('inspector');
+    if (insp) insp.classList.remove('show');
   }
 
   function refreshInspector() {
     if (!selectedObj) return;
-    document.getElementById('insp-name').textContent = '已选：' + selectedObj.userData.label;
+    const nameEl = document.getElementById('insp-name');
+    const posEl = document.getElementById('insp-pos');
+    if (nameEl) nameEl.textContent = '已选：' + selectedObj.userData.label;
     const deg = Math.round(((selectedObj.rotation.y * 180 / Math.PI) % 360 + 360) % 360);
     const fromWest = (selectedObj.position.x + ROOM_W / 2).toFixed(2);
     const fromNorth = (selectedObj.position.z + ROOM_D / 2).toFixed(2);
-    document.getElementById('insp-pos').textContent = `距西墙 ${fromWest}m · 距北墙 ${fromNorth}m · 朝向 ${deg}°`;
+    if (posEl) posEl.textContent = `距西墙 ${fromWest}m · 距北墙 ${fromNorth}m · 朝向 ${deg}°`;
     if (selBoxHelper) selBoxHelper.update();
   }
 
@@ -1349,9 +1547,10 @@
     }
   });
 
-  // ==================== 14. UI 事件绑定 ====================
+  // ==================== 13. UI 事件绑定 ====================
   function showToast(msg) {
     const el = document.getElementById('toast');
+    if (!el) return;
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(el._t);
@@ -1359,12 +1558,16 @@
   }
 
   const drawer = document.getElementById('drawer');
-  if (window.innerWidth < 960) drawer.classList.add('collapsed');
-  document.getElementById('btn-drawer').addEventListener('click', () => drawer.classList.toggle('collapsed'));
+  if (drawer && window.innerWidth < 960) drawer.classList.add('collapsed');
+  const btnDrawer = document.getElementById('btn-drawer');
+  if (btnDrawer && drawer) {
+    btnDrawer.addEventListener('click', () => drawer.classList.toggle('collapsed'));
+  }
 
   document.querySelectorAll('.plan-card').forEach(btn => {
     btn.addEventListener('click', () => {
       const pid = Number(btn.dataset.plan);
+      if (!PLAN_CONFIGS[pid]) return;
       state.plan = pid;
       document.querySelectorAll('.plan-card').forEach(b => b.classList.toggle('active', Number(b.dataset.plan) === pid));
       buildPlan(pid);
@@ -1373,18 +1576,47 @@
     });
   });
 
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pk = btn.dataset.preset;
+      if (!PRESETS[pk]) return;
+      applyPreset(pk);
+      showToast('已套用整屋搭配：' + PRESETS[pk].name);
+    });
+  });
+
   document.querySelectorAll('[data-deskcolor]').forEach(btn => {
     btn.addEventListener('click', () => {
       const ck = btn.dataset.deskcolor;
-      applyDeskColor(ck);
+      if (!DESK_COLORS[ck]) return;
+      applyDeskColor(ck, true);
       showToast('办公桌已切换为：' + DESK_COLORS[ck].name);
+    });
+  });
+
+  document.querySelectorAll('[data-chaircolor]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ck = btn.dataset.chaircolor;
+      if (!CHAIR_COLORS[ck]) return;
+      applyChairColor(ck, true);
+      showToast('椅子与沙龙凳已切换为：' + CHAIR_COLORS[ck].name);
+    });
+  });
+
+  document.querySelectorAll('[data-carpetcolor]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ck = btn.dataset.carpetcolor;
+      if (!CARPET_COLORS[ck]) return;
+      applyCarpetColor(ck, true);
+      showToast('地毯已切换为：' + CARPET_COLORS[ck].name);
     });
   });
 
   document.querySelectorAll('[data-scrcolor]').forEach(btn => {
     btn.addEventListener('click', () => {
       const sk = btn.dataset.scrcolor;
-      applyScreenColor(sk);
+      if (!SCREEN_THEMES[sk]) return;
+      applyScreenColor(sk, true);
       showToast('屏幕色彩已切换为：' + SCREEN_THEMES[sk].name);
     });
   });
@@ -1392,6 +1624,7 @@
   document.querySelectorAll('[data-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
       const mk = btn.dataset.mode;
+      if (!MODES[mk]) return;
       applyMode(mk, true);
       showToast('已切换模式：' + MODES[mk].name);
     });
@@ -1401,13 +1634,18 @@
     btn.addEventListener('click', () => setView(btn.dataset.view));
   });
 
-  document.getElementById('rng-desk-h').addEventListener('input', e => applyDeskHeight(parseFloat(e.target.value)));
-  document.getElementById('rng-curtain').addEventListener('input', e => applyCurtain(parseInt(e.target.value, 10)));
-  document.getElementById('btn-scr-60').addEventListener('click', () => { applyScreenInch(60); showToast('深灰大屏已切为 60 英寸比例'); });
-  document.getElementById('btn-scr-86').addEventListener('click', () => { applyScreenInch(86); showToast('深灰大屏已切为 86 英寸比例'); });
+  const rngDeskH = document.getElementById('rng-desk-h');
+  if (rngDeskH) rngDeskH.addEventListener('input', e => applyDeskHeight(parseFloat(e.target.value)));
+  const rngCurtain = document.getElementById('rng-curtain');
+  if (rngCurtain) rngCurtain.addEventListener('input', e => applyCurtain(parseInt(e.target.value, 10)));
+  const btnScr60 = document.getElementById('btn-scr-60');
+  if (btnScr60) btnScr60.addEventListener('click', () => { applyScreenInch(60); showToast('深灰大屏已切为 60 英寸比例'); });
+  const btnScr86 = document.getElementById('btn-scr-86');
+  if (btnScr86) btnScr86.addEventListener('click', () => { applyScreenInch(86); showToast('深灰大屏已切为 86 英寸比例'); });
 
   function bindSwitch(id, onToggle) {
     const el = document.getElementById(id);
+    if (!el) return;
     el.addEventListener('click', () => {
       const next = !el.classList.contains('on');
       el.classList.toggle('on', next);
@@ -1423,7 +1661,8 @@
   bindSwitch('sw-cutaway', v => { state.cutaway = v; applyCutaway(v); });
   bindSwitch('sw-vf', v => { state.showVf = v; updateViewfinder(); });
 
-  document.getElementById('insp-close').addEventListener('click', clearSelection);
+  const inspClose = document.getElementById('insp-close');
+  if (inspClose) inspClose.addEventListener('click', clearSelection);
   document.querySelectorAll('[data-move]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (!selectedObj) return;
@@ -1443,43 +1682,57 @@
       saveOverrides();
     });
   });
-  document.getElementById('btn-drag-mode').addEventListener('click', (e) => {
-    state.dragMode = !state.dragMode;
-    controls.enabled = !state.dragMode;
-    e.target.classList.toggle('active', state.dragMode);
-    e.target.textContent = state.dragMode ? '✅ 拖移中（点此恢复旋转）' : '✋ 开启单指直接拖移';
-    showToast(state.dragMode ? '已锁定视角：单指直接拖动选中家具' : '已恢复视角旋转');
-  });
-
-  document.getElementById('btn-reset').addEventListener('click', () => {
-    try { localStorage.removeItem(storageKey(state.plan)); } catch {}
-    buildPlan(state.plan);
-    showToast('已恢复本方案默认布局');
-  });
-
-  document.getElementById('btn-export').addEventListener('click', () => {
-    const lines = [
-      `【深圳办公室3D微调结果 V2】`,
-      `当前方案：${PLAN_CONFIGS[state.plan].name}`,
-      `新购办公桌配色：${DESK_COLORS[state.deskColor].name}（原房白墙与浅灰地砖不变）`,
-      `屏幕显示色彩：${SCREEN_THEMES[state.screenColor].name}`,
-      `自有设备：米白升降桌高 ${state.deskH.toFixed(2)}m · 深灰外壳大屏 ${state.screenInch}英寸 · 遮光帘 ${state.curtain}%`
-    ];
-    selectables.filter(o => o.visible).forEach(obj => {
-      const fx = (obj.position.x + ROOM_W / 2).toFixed(2);
-      const fz = (obj.position.z + ROOM_D / 2).toFixed(2);
-      const deg = Math.round(((obj.rotation.y * 180 / Math.PI) % 360 + 360) % 360);
-      lines.push(`- ${obj.userData.label}：距西墙 ${fx}m，距北墙 ${fz}m，朝向 ${deg}°`);
+  const btnDragMode = document.getElementById('btn-drag-mode');
+  if (btnDragMode) {
+    btnDragMode.addEventListener('click', (e) => {
+      state.dragMode = !state.dragMode;
+      controls.enabled = !state.dragMode;
+      e.target.classList.toggle('active', state.dragMode);
+      e.target.textContent = state.dragMode ? '✅ 拖移中（点此恢复旋转）' : '✋ 开启单指直接拖移';
+      showToast(state.dragMode ? '已锁定视角：单指直接拖动选中家具' : '已恢复视角旋转');
     });
-    const text = lines.join('\n');
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast('已复制坐标与配色，直接粘回群里即可')).catch(() => prompt('请全选复制：', text));
-    } else {
-      prompt('请全选复制：', text);
-    }
-  });
+  }
 
-  // ==================== 15. 渲染循环 ====================
+  const btnReset = document.getElementById('btn-reset');
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      try { localStorage.removeItem(storageKey(state.plan)); } catch {}
+      buildPlan(state.plan);
+      showToast('已恢复本方案默认布局');
+    });
+  }
+
+  const btnExport = document.getElementById('btn-export');
+  if (btnExport) {
+    btnExport.addEventListener('click', () => {
+      const presetLabel = state.preset && PRESETS[state.preset] ? PRESETS[state.preset].name : '自定义混搭';
+      const lines = [
+        `【深圳办公室3D微调结果 V3】`,
+        `当前方案：${PLAN_CONFIGS[state.plan].name}`,
+        `整屋软装搭配：${presetLabel}`,
+        `新购办公桌色：${DESK_COLORS[state.deskColor].name}（原房白墙与浅灰地砖不变）`,
+        `椅子与沙龙凳色：${CHAIR_COLORS[state.chairColor].name}`,
+        `地毯颜色：${CARPET_COLORS[state.carpetColor].name}`,
+        `屏幕显示色彩：${SCREEN_THEMES[state.screenColor].name}`,
+        `场景与硬件：${MODES[state.mode].name} · 米白升降桌高 ${state.deskH.toFixed(2)}m · 深灰外壳大屏 ${state.screenInch}英寸 · 遮光帘 ${state.curtain}%`
+      ];
+      selectables.forEach(obj => {
+        const fx = (obj.position.x + ROOM_W / 2).toFixed(2);
+        const fz = (obj.position.z + ROOM_D / 2).toFixed(2);
+        const deg = Math.round(((obj.rotation.y * 180 / Math.PI) % 360 + 360) % 360);
+        const visTag = obj.visible ? '' : '（当前隐藏）';
+        lines.push(`- ${obj.userData.label}${visTag}：距西墙 ${fx}m，距北墙 ${fz}m，朝向 ${deg}°`);
+      });
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已复制坐标与整屋配色，直接粘回群里即可')).catch(() => prompt('请全选复制：', text));
+      } else {
+        prompt('请全选复制：', text);
+      }
+    });
+  }
+
+  // ==================== 14. 渲染循环 ====================
   const projVec = new THREE.Vector3();
 
   function animate() {
@@ -1524,21 +1777,38 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // 启动并支持 URL 参数
+  // ==================== 15. 启动初始化与 URL 参数解析 ====================
   const sp = new URLSearchParams(window.location.search);
-  const initPlan = [1, 2, 3].includes(Number(sp.get('plan'))) ? Number(sp.get('plan')) : 1;
-  const initDesk = DESK_COLORS[sp.get('desk')] ? sp.get('desk') : 'charcoal';
-  const initScr = SCREEN_THEMES[sp.get('scr')] ? sp.get('scr') : 'cyan';
+  const initPlan = [1, 2, 3].includes(Number(sp.get('plan'))) ? Number(sp.get('plan')) : 3;
+  const qPreset = sp.get('preset');
+  const validPreset = PRESETS[qPreset] ? qPreset : null;
+
+  let initDesk   = validPreset ? PRESETS[validPreset].desk   : PRESETS.geek_bw.desk;
+  let initChair  = validPreset ? PRESETS[validPreset].chair  : PRESETS.geek_bw.chair;
+  let initCarpet = validPreset ? PRESETS[validPreset].carpet : PRESETS.geek_bw.carpet;
+  let initScr    = validPreset ? PRESETS[validPreset].scr    : PRESETS.geek_bw.scr;
+  let initPreset = validPreset || 'geek_bw';
+
+  if (DESK_COLORS[sp.get('desk')])     { initDesk   = sp.get('desk');   initPreset = null; }
+  if (CHAIR_COLORS[sp.get('chair')])   { initChair  = sp.get('chair');  initPreset = null; }
+  if (CARPET_COLORS[sp.get('carpet')]) { initCarpet = sp.get('carpet'); initPreset = null; }
+  if (SCREEN_THEMES[sp.get('scr')])    { initScr    = sp.get('scr');    initPreset = null; }
+
   const initMode = MODES[sp.get('mode')] ? sp.get('mode') : 'office';
   const initView = sp.get('view') || 'orbit';
 
   state.plan = initPlan;
+  state.preset = initPreset;
   state.deskColor = initDesk;
+  state.chairColor = initChair;
+  state.carpetColor = initCarpet;
   state.screenColor = initScr;
   state.mode = initMode;
+
   document.querySelectorAll('.plan-card').forEach(b => b.classList.toggle('active', Number(b.dataset.plan) === initPlan));
   redrawAllScreens(initScr);
   buildPlan(initPlan);
+
   if (initView !== 'orbit') {
     setView(initView);
     if (camAnim) {
