@@ -1,9 +1,9 @@
-/* 深圳新办公室 3D 交互空间规划器 V4 数字孪生精装版
+/* 深圳新办公室 3D 交互空间规划器 V5 定制精装与多配色引擎版
  * 核心升级：
- * 1. 1:1 实景建筑精装还原：11.55m × 6.95m × 4.90m 挑空双天池吊顶、21.4㎡ L形夹层与西北全挑空门厅
- * 2. 真实硬装色彩独立拆分：极深哑光炭黑通顶柜、茶玻展示柜、烟灰竖条吧台、奶茶灰厨房、浅暖米灰双开布帘
- * 3. 真实商用尺寸与零穿模布局：东侧 2.96m 三层 15 机屏墙、米白升降桌东北隐蔽角、3×7=21座黄金沙龙厅
- * 4. 机位与交互状态机全量修复：增量持久化、取景锁定防划歪、动态拖移平面、2D 标签防叠字避让
+ * 1. 完整保留 V4 1:1 实景建筑精装还原：11.55m × 6.95m × 4.90m 挑空双天池吊顶、21.4㎡ L形夹层与西北全挑空门厅
+ * 2. 方案三深度定制：米白电动升降桌贴北墙面朝北坐（与员工3工位留0.89m宽距）+ 东侧15台三层屏墙 + 4×5=20座宽距沙龙 + 满屏零遮挡直播四大机位
+ * 3. 多维度软装配色全面扩容：12种办公桌色、12种椅子/沙龙凳色、8种地毯色、8种屏幕显示色彩、10套一键整屋搭配
+ * 4. 完整保留 V4 全部交互与状态机修复：增量持久化（V5 独立缓存键）、取景锁定、动态拖移平面、2D 标签避让
  */
 (function () {
   'use strict';
@@ -17,27 +17,35 @@
   const MEZZ_Y = 2.68;         // 一层厨餐净高 2.35m + 0.33m 纯白厚楼板封边梁
   const MEZZ_Z_MIN = -1.75;    // 二层北界，释放西北门厅 Z: -3.475 ~ -1.75 全挑空
 
-  // ==================== 2. 多维度软装配色系统（绝不改原房硬装与自有设备） ====================
+  // ==================== 2. 多维度软装配色系统（12桌 × 12椅 × 8毯 × 8屏 × 10套整屋，绝不改原房硬装与自有设备） ====================
   const DESK_COLORS = {
-    charcoal:  { name: '哑光炭黑',   top: 0x252932, leg: 0x161920, rack: 0x1c2028 },
-    walnut:    { name: '深胡桃木',   top: 0x5c3d28, leg: 0x1c1c20, rack: 0x252220 },
-    ivory:     { name: '极简柔白',   top: 0xefede7, leg: 0xcbd0d8, rack: 0xd9dde4 },
-    oak:       { name: '温润浅橡木', top: 0xc29b70, leg: 0x2a2d34, rack: 0x333740 },
-    spacegray: { name: '深空枪灰',   top: 0x47505e, leg: 0x20252e, rack: 0x2c323e },
-    smokedoak: { name: '烟熏黑橡',   top: 0x3d332c, leg: 0x181615, rack: 0x26211d },
-    mistgray:  { name: '柔雾浅灰',   top: 0x9aa3b2, leg: 0x3e4552, rack: 0x525a68 },
-    ashwood:   { name: '日式白蜡木', top: 0xd6c3a5, leg: 0xd8dde4, rack: 0xbec5cf }
+    charcoal:   { name: '哑光炭黑',   top: 0x252932, leg: 0x161920, rack: 0x1c2028 },
+    walnut:     { name: '深胡桃木',   top: 0x5c3d28, leg: 0x1c1c20, rack: 0x252220 },
+    ivory:      { name: '极简柔白',   top: 0xefede7, leg: 0xcbd0d8, rack: 0xd9dde4 },
+    oak:        { name: '温润浅橡木', top: 0xc29b70, leg: 0x2a2d34, rack: 0x333740 },
+    spacegray:  { name: '深空枪灰',   top: 0x47505e, leg: 0x20252e, rack: 0x2c323e },
+    smokedoak:  { name: '烟熏黑橡',   top: 0x3d332c, leg: 0x181615, rack: 0x26211d },
+    mistgray:   { name: '柔雾浅灰',   top: 0x9aa3b2, leg: 0x3e4552, rack: 0x525a68 },
+    ashwood:    { name: '日式白蜡木', top: 0xd6c3a5, leg: 0xd8dde4, rack: 0xbec5cf },
+    cherry:     { name: '樱桃木',     top: 0x8c4a32, leg: 0x1e2026, rack: 0x2a2624 },
+    navywood:   { name: '哑光藏蓝',   top: 0x273852, leg: 0x161c26, rack: 0x1e293b },
+    slateblack: { name: '岩板深灰',   top: 0x323842, leg: 0x161920, rack: 0x22262e },
+    almond:     { name: '奶油杏',     top: 0xe3d5c3, leg: 0xc2b8aa, rack: 0xd0c6b8 }
   };
 
   const CHAIR_COLORS = {
-    charcoal: { name: '炭黑',       hex: 0x22262f },
-    caramel:  { name: '焦糖马鞍棕', hex: 0xa65e32 },
-    oatmeal:  { name: '燕麦米灰',   hex: 0xb8b0a4 },
-    navy:     { name: '午夜藏蓝',   hex: 0x263b5e },
-    olive:    { name: '复古橄榄绿', hex: 0x4d5d46 },
-    mocha:    { name: '高级暖咖',   hex: 0x6b4e3d },
-    silver:   { name: '极简浅云灰', hex: 0x9aa3b2 },
-    burgundy: { name: '勃艮第酒红', hex: 0x6e2c35 }
+    charcoal:  { name: '炭黑',       hex: 0x22262f },
+    caramel:   { name: '焦糖马鞍棕', hex: 0xa65e32 },
+    oatmeal:   { name: '燕麦米灰',   hex: 0xb8b0a4 },
+    navy:      { name: '午夜藏蓝',   hex: 0x263b5e },
+    olive:     { name: '复古橄榄绿', hex: 0x4d5d46 },
+    mocha:     { name: '高级暖咖',   hex: 0x6b4e3d },
+    silver:    { name: '极简浅云灰', hex: 0x9aa3b2 },
+    burgundy:  { name: '勃艮第酒红', hex: 0x6e2c35 },
+    hazeblue:  { name: '雾霾蓝',     hex: 0x5c7894 },
+    pinegreen: { name: '墨松绿',     hex: 0x264438 },
+    amber:     { name: '琥珀橙',     hex: 0xc96f2d },
+    cream:     { name: '奶白色',     hex: 0xe8e2d7 }
   };
 
   const CARPET_COLORS = {
@@ -45,7 +53,10 @@
     fog:      { name: '浅雾灰',           hex: 0xa8b0bc },
     sand:     { name: '暖沙米',           hex: 0xc6b9a6 },
     midnight: { name: '午夜藏蓝',         hex: 0x25324a },
-    none:     { name: '无地毯(原房地砖)', hex: null }
+    none:     { name: '无地毯(原房地砖)', hex: null },
+    linen:    { name: '浅亚麻',           hex: 0xdcd3c4 },
+    obsidian: { name: '墨石黑',           hex: 0x20242c },
+    taupe:    { name: '暖棕灰',           hex: 0x7d7166 }
   };
 
   const SCREEN_THEMES = {
@@ -84,16 +95,32 @@
       bg: '#061218', panel: '#0d222c', primary: '#2dd4bf', secondary: '#e0f2fe',
       accent: '#38bdf8', text: '#f0fdfa', wbBg: '#091820', wbText: '#ffffff',
       wbAccent: '#2dd4bf', glowHex: 0x2dd4bf
+    },
+    lava: {
+      name: '熔岩橙金',
+      bg: '#16090c', panel: '#261116', primary: '#fb7185', secondary: '#fb923c',
+      accent: '#fbbf24', text: '#ffe4e6', wbBg: '#180a0e', wbText: '#fff1f2',
+      wbAccent: '#fb7185', glowHex: 0xfb7185
+    },
+    rose: {
+      name: '樱绯赛博',
+      bg: '#150816', panel: '#251028', primary: '#f472b6', secondary: '#c084fc',
+      accent: '#38bdf8', text: '#fce7f3', wbBg: '#170a1a', wbText: '#fdf2f8',
+      wbAccent: '#f472b6', glowHex: 0xf472b6
     }
   };
 
   const PRESETS = {
-    geek_bw:     { name: '极简黑白极客', desk: 'charcoal',  chair: 'charcoal', carpet: 'slate',    scr: 'cyan' },
-    walnut_gold: { name: '胡桃黑金商务', desk: 'walnut',    chair: 'caramel',  carpet: 'sand',     scr: 'gold' },
-    cream_pure:  { name: '奶油米白通透', desk: 'ivory',     chair: 'oatmeal',  carpet: 'fog',      scr: 'bw' },
-    oak_salon:   { name: '暖木森系沙龙', desk: 'oak',       chair: 'olive',    carpet: 'sand',     scr: 'green' },
-    navy_tech:   { name: '深蓝科技指挥', desk: 'spacegray', chair: 'navy',     carpet: 'midnight', scr: 'purple' },
-    mocha_lux:   { name: '暖咖意式轻奢', desk: 'smokedoak', chair: 'mocha',    carpet: 'sand',     scr: 'gold' }
+    geek_bw:       { name: '极简黑白极客', desk: 'charcoal',  chair: 'charcoal',  carpet: 'slate',    scr: 'cyan' },
+    walnut_gold:   { name: '胡桃黑金商务', desk: 'walnut',    chair: 'caramel',   carpet: 'sand',     scr: 'gold' },
+    cream_pure:    { name: '奶油米白通透', desk: 'ivory',     chair: 'oatmeal',   carpet: 'fog',      scr: 'bw' },
+    oak_salon:     { name: '暖木森系沙龙', desk: 'oak',       chair: 'olive',     carpet: 'sand',     scr: 'green' },
+    navy_tech:     { name: '深蓝科技指挥', desk: 'spacegray', chair: 'navy',      carpet: 'midnight', scr: 'purple' },
+    mocha_lux:     { name: '暖咖意式轻奢', desk: 'smokedoak', chair: 'mocha',     carpet: 'sand',     scr: 'gold' },
+    apple_lab:     { name: '银白极客实验', desk: 'ivory',     chair: 'silver',    carpet: 'none',     scr: 'aurora' },
+    nordic_ash:    { name: '北欧原木清风', desk: 'ashwood',   chair: 'hazeblue',  carpet: 'linen',    scr: 'cyan' },
+    obsidian_red:  { name: '黑曜酒红私董', desk: 'charcoal',  chair: 'burgundy',  carpet: 'obsidian', scr: 'lava' },
+    forest_walnut: { name: '复古胡桃墨绿', desk: 'walnut',    chair: 'pinegreen', carpet: 'taupe',    scr: 'gold' }
   };
 
   // ==================== 3. 四大场景模式 ====================
@@ -164,9 +191,9 @@
       title: '一人公司 × 15台三层算力屏墙核心架构',
       sub: '东侧15台三层算力屏墙实时吞吐',
       boxes: [
-        { t: '01 · 满屏直播间', s: '东北角大屏 + 15台三层屏墙' },
+        { t: '01 · 满屏直播间', s: '北墙主位 + 东北大屏 + 15机屏墙' },
         { t: '02 · 15台算力墙', s: '3层×5列无人值守全天候并行' },
-        { t: '03 · 21座沙龙厅', s: '3排×7列南墙纯白不逆光' }
+        { t: '03 · 20座沙龙厅', s: '4排×5列宽距直面南大屏' }
       ]
     }
   };
@@ -333,8 +360,8 @@
   scene.add(sunLight);
 
   const spotMain = new THREE.SpotLight(0xfff0d6, 1.2, 16, Math.PI / 3.0, 0.55, 1.2);
-  spotMain.position.set(0.8, 4.45, -0.2);
-  spotMain.target.position.set(2.8, 0.8, -1.9);
+  spotMain.position.set(1.2, 4.45, -0.5);
+  spotMain.target.position.set(3.10, 0.85, -3.02);
   scene.add(spotMain, spotMain.target);
 
   const spotMatrix = new THREE.SpotLight(0x38bdf8, 0.78, 14, Math.PI / 2.5, 0.65, 1.2);
@@ -391,19 +418,19 @@
     salonChairLeg:       new THREE.MeshStandardMaterial({ color: 0x272c35, roughness: 0.40, metalness: 0.65 })
   };
 
-  // 可换色的新购办公桌材质（8色）
+  // 可换色的新购办公桌材质（12色）
   const DESK_MAT = {
     top:  new THREE.MeshStandardMaterial({ color: DESK_COLORS.charcoal.top,  roughness: 0.56, metalness: 0.06 }),
     leg:  new THREE.MeshStandardMaterial({ color: DESK_COLORS.charcoal.leg,  roughness: 0.42, metalness: 0.58 }),
     rack: new THREE.MeshStandardMaterial({ color: DESK_COLORS.charcoal.rack, roughness: 0.45, metalness: 0.52 })
   };
 
-  // 可换色的椅子与沙龙凳材质（8色）
+  // 可换色的椅子与沙龙凳材质（12色）
   const CHAIR_MAT = {
     seat: new THREE.MeshStandardMaterial({ color: CHAIR_COLORS.charcoal.hex, roughness: 0.72, metalness: 0.04 })
   };
 
-  // 可换色的地毯材质（5色含无地毯）
+  // 可换色的地毯材质（8色含无地毯）
   const CARPET_MAT = new THREE.MeshStandardMaterial({ color: CARPET_COLORS.slate.hex, roughness: 0.95 });
 
   // ==================== 6. 构建原房 1:1 真实建筑本体 ====================
@@ -990,7 +1017,7 @@
     addBox(bossChair, 0.28, 0.15, 0.06, 0, 1.12, -0.20, CHAIR_MAT.seat);
     group.add(bossChair);
 
-    group.userData = { selectable: true, label: '米白电动升降桌 · 隐蔽主控位', kind: 'desk' };
+    group.userData = { selectable: true, label: '米白电动升降桌 · 北墙主控位', kind: 'desk' };
     return group;
   }
 
@@ -1029,13 +1056,13 @@
     return group;
   }
 
-  // 沙龙观众席（单椅升级真实商用 0.46m 宽 × 0.52m 深，方案三为 3排×7列 = 21座）
+  // 沙龙观众席（单椅真实商用 0.46m 宽 × 0.52m 深，方案三为 4排×5列 = 20座）
   function createSalonSeating(cfg) {
     const g = new THREE.Group();
-    const rows = cfg.rows || 3;
-    const cols = cfg.cols || 7;
-    const gapX = cfg.gapX || 0.66;
-    const gapZ = cfg.gapZ || 0.90;
+    const rows = cfg.rows || 4;
+    const cols = cfg.cols || 5;
+    const gapX = cfg.gapX || 0.72;
+    const gapZ = cfg.gapZ || 0.86;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const chair = new THREE.Group();
@@ -1197,36 +1224,36 @@
       }
     },
     3: {
-      name: '方案三 · 东侧15台三层屏墙 + 隐蔽角工位 + 21座沙龙厅',
+      name: '方案三定制 · 北墙面墙主位 + 东15机 + 20座沙龙',
       rackShort: '东侧15机屏墙',
       racks: [
         { id: 'r1', name: '东侧三层算力屏墙 (15台·3×5·无椅)', shortLabel: '东侧15机屏墙', w: 2.96, d: 0.62, cols: 5, dbl: false, tiers: 3, maxCount: 15, x: 5.02, z: 0.85, rot: -90 }
       ],
       staff: { id: 'staff', name: '员工办公区 · 3工位', shortLabel: '员工3工位', x: -0.15, z: -3.08, rot: 0 },
-      // 北东隐蔽角落：椅背距北墙留 0.62m，正脸朝西南直面机位A/D，沙龙观众全朝南完全看不到老板工位
-      desk: { x: 3.05, z: -2.18, rot: 148 },
+      // 北墙面墙主位：与员工3工位同向平行贴北墙（间距0.89m），距北墙踢脚线留3cm走线隙，坐姿起身彻底不顶墙
+      desk: { x: 3.10, z: -3.02, rot: 0 },
       screenPos: {
-        default: { x: 4.48, z: -1.78, rot: -46 },
-        live:    { x: 4.48, z: -1.78, rot: -46 },
+        default: { x: 4.42, z: -1.75, rot: -48 },
+        live:    { x: 4.42, z: -1.75, rot: -48 },
         salon:   { x: 1.65, z: 3.10,  rot: 180 },
         keynote: { x: 1.65, z: 3.10,  rot: 180 }
       },
-      // 黄金 3排 × 7列 = 21座，腿距 38cm，前排距南大屏 1.70m，四周通道均 >= 0.85m
-      salon: { x: 1.65, z: 0.25, rot: 0, rows: 3, cols: 7, gapX: 0.66, gapZ: 0.90 },
-      carpet: { x: 1.65, z: 0.45, w: 4.9, d: 3.7 },
+      // 清爽纵列 4排 × 5列 = 20座，净腿距 34cm，前排距南大屏留 1.60m 主讲舞台，左右主过道均 1.4m
+      salon: { x: 1.65, z: -0.05, rot: 0, rows: 4, cols: 5, gapX: 0.72, gapZ: 0.86 },
+      carpet: { x: 1.65, z: 0.35, w: 4.8, d: 4.3 },
       softboxes: [
-        { x: -0.55, z: 2.35, rot: 0.65 },
-        { x: 3.85,  z: 2.45, rot: -0.65 }
+        { x: -0.35, z: 2.35, rot: 0.55 },
+        { x: 3.65,  z: 2.35, rot: -0.55 }
       ],
       spotMatrixPos: [3.1, 4.45, 0.65],
       spotMatrixTgt: [5.02, 1.32, 0.85],
       spotStagePos: [1.65, 4.45, 1.35],
       spotStageTgt: [1.65, 1.25, 3.10],
       cams: {
-        camA: { label: '机位A · 二楼护栏满屏直播', shortLabel: '机位A·直播', color: 0x38bdf8, pos: [-1.77, 3.85, 0.85], look: [4.15, 1.32, -1.05], vf: 'portrait',  fov: 58, hint: '9:16 满屏直播：二楼护栏俯拍米白升降桌 + 东北手写大屏 + 东侧15台三层屏墙' },
-        camB: { label: '机位B · 21座沙龙全景',     shortLabel: '机位B·沙龙', color: 0x22c55e, pos: [-1.15, 2.25, -1.25], look: [1.65, 1.15, 2.35], vf: 'landscape', fov: 58, hint: '16:9 沙龙全景：完整收入21座观众席 + 南墙纯白墙手写大屏与主讲舞台' },
-        camC: { label: '机位C · 年度演讲主摄',     shortLabel: '机位C·演讲', color: 0xf97316, pos: [1.65, 1.50, -0.55], look: [1.65, 1.42, 3.10],  vf: 'landscape', fov: 44, hint: '纵深直拍南墙纯白墙 + 深灰大屏，拉帘即讲免拆灯' },
-        camD: { label: '机位D · 东北屏幕近景直播', shortLabel: '机位D·近景', color: 0xa855f7, pos: [1.55, 1.50, -0.05], look: [3.95, 1.38, -1.55], vf: 'portrait',  fov: 52, hint: '一楼近景竖屏：正侧脸直面厂长 + 东北手写大屏 + 东侧15台发光屏墙' }
+        camA: { label: '机位A · 二楼护栏满屏直播', shortLabel: '机位A·直播', color: 0x38bdf8, pos: [-1.77, 3.85, 0.75], look: [3.65, 1.25, -1.35], vf: 'portrait',  fov: 56, hint: '9:16 满屏直播：二楼护栏45°俯拍北墙面墙双屏主位 + 东北手写大屏 + 东侧15台三层屏墙' },
+        camB: { label: '机位B · 20座沙龙全景',     shortLabel: '机位B·沙龙', color: 0x22c55e, pos: [-1.15, 2.20, -1.35], look: [1.75, 1.10, 2.15], vf: 'landscape', fov: 58, hint: '16:9 沙龙全景：完整收入4排×5列20座宽距观众席 + 南墙纯白墙手写大屏与主讲舞台' },
+        camC: { label: '机位C · 年度演讲主摄',     shortLabel: '机位C·演讲', color: 0xf97316, pos: [1.65, 1.50, -0.85], look: [1.65, 1.42, 3.10],  vf: 'landscape', fov: 44, hint: '纵深直拍南墙纯白墙 + 深灰大屏，拉帘即讲免拆灯' },
+        camD: { label: '机位D · 东北屏幕近景直播', shortLabel: '机位D·近景', color: 0xa855f7, pos: [1.35, 1.52, -0.35], look: [3.95, 1.32, -1.85], vf: 'portrait',  fov: 54, hint: '一楼近景零遮挡竖屏：侧身面朝北墙双屏主位 + 东北手写大屏 + 东侧15台发光屏墙' }
       }
     }
   };
@@ -1264,7 +1291,7 @@
   let selBoxHelper = null;
   let labelEntries = [];
 
-  function storageKey(planId) { return 'sz_office_3d_v4_p' + planId; }
+  function storageKey(planId) { return 'sz_office_3d_v5_p' + planId; }
   function loadOverrides(planId) {
     try { return JSON.parse(localStorage.getItem(storageKey(planId)) || '{}'); } catch { return {}; }
   }
@@ -1383,7 +1410,7 @@
     salonObj.visible = MODES[state.mode].showSalon;
     dynamicGroup.add(salonObj);
     selectables.push(salonObj);
-    add3DLabel(salonObj, salonObj.userData.shortLabel || '21座沙龙席', 1.08);
+    add3DLabel(salonObj, salonObj.userData.shortLabel || '20座沙龙席', 1.08);
 
     // 7. 补光柔光箱
     cfg.softboxes.forEach(s => dynamicGroup.add(createSoftbox(s.x, s.z, s.rot)));
@@ -1972,7 +1999,7 @@
     btnExport.addEventListener('click', () => {
       const presetLabel = state.preset && PRESETS[state.preset] ? PRESETS[state.preset].name : '自定义混搭';
       const lines = [
-        `【深圳办公室3D微调结果 V4】`,
+        `【深圳办公室3D微调结果 V5】`,
         `当前方案：${PLAN_CONFIGS[state.plan].name}`,
         `整屋软装搭配：${presetLabel}`,
         `新购办公桌色：${DESK_COLORS[state.deskColor].name}（原房硬装与自有设备锁定）`,
